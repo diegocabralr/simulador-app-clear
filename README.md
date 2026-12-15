@@ -1,6 +1,6 @@
 # Simulador do app Clear
 
-Protótipo de estudo, navegável e bilíngue (PT/EN), do fluxo de Swing Trade e Day Trade. Saldos, preços, ordens e posições são fictícios e nada é enviado.
+Protótipo de estudo, navegável e bilíngue (PT/EN), do fluxo de Swing Trade e Day Trade. Abre em inglês; o idioma muda em "Configure prototype" (no celular, tocando no avatar). Saldos, preços, ordens e posições são fictícios e nada é enviado.
 
 No ar em https://simulador-clear.vercel.app
 

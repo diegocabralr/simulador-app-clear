@@ -15,7 +15,7 @@ function fit(){
   document.body.classList.toggle('m',m);
   const box=$('#box'),ph=$('#phone');
   if(m){K=IW/375;H=Math.max(600,Math.round(IH/K));K=Math.min(K,IH/H);box.style.width=375*K+'px';box.style.height=IH+'px';box.style.marginLeft=(IW-375*K)/2+'px';}
-  else{H=812;K=Math.min(1.12,(innerHeight-32)/836,(innerWidth-144)/399);box.style.width=399*K+'px';box.style.height=836*K+'px';box.style.marginLeft='';}
+  else{H=812;K=Math.min(1.12,(innerHeight-32)/836);const alto=(innerWidth-399*K)/2<$('#cfg').offsetWidth+28;document.body.classList.toggle('alto',alto);if(alto)K=Math.min(1.12,(innerHeight-92)/836,(innerWidth-32)/399);box.style.width=399*K+'px';box.style.height=836*K+'px';box.style.marginLeft='';}
   ph.style.transform=`scale(${K})`;scr.style.height=H+'px';
   stack.forEach(s=>s.fit?.());
 }
