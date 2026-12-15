@@ -4,6 +4,7 @@
    - disponível para negociar = saldo − ordens de compra em aberto
    - compra acima do disponível é permitida: o saldo fica negativo até entrar dinheiro, e o disponível para em zero
    - compra executada debita o saldo e soma na carteira (preço médio ponderado); venda faz o inverso
+   - venda a descoberto: a quantidade fica negativa e o dinheiro da venda fica retido; como no Day Trade, só o resultado conta, e ele entra no saldo na recompra
    - resultado do Day Trade: o que está aberto oscila com o preço; ao fechar, entra no saldo
    - garantia livre = patrimônio − margem dos contratos em aberto */
 const r2=n=>Math.round(n*100+(n<0?-1e-7:1e-7))/100;
@@ -18,10 +19,15 @@ const daClasse=c=>meus(k=>CLASSE(k)===c);
 const soma=(L,f)=>r2(L.reduce((s,k)=>s+f(k),0));
 const FORA={estr:62.5,prov:12.5}; // produtos que não aparecem como ativo: estruturados e proventos a receber
 const investido=()=>r2(soma(meus(),valorDe)+FORA.estr+FORA.prov);
-const patr=()=>r2(S.conta+investido());
-const reserva=()=>r2(S.st.reduce((s,o)=>s+(o.s==='open'&&o.side==='C'?o.q*o.px:0),0));
+const vendidos=()=>Object.keys(S.cust).filter(k=>tem(k)<0);
+const patr=()=>r2(S.conta+investido()+soma(vendidos(),k=>resTot(k).n));
+const aberto=(k,sd)=>S.st.reduce((s,o)=>s+(o.s==='open'&&o.side===sd&&o.t===k?o.q:0),0);
+// Quanto a ordem mexe no saldo. n: ações que ela encerra (as da carteira, na venda; as vendidas a descoberto, na compra)
+function caixa(k,sd,q,px,n){const z=Math.min(q,n);return r2(sd==='V'?px*z:((S.cust[k]?.avg||0)-px)*z-px*(q-z));}
+const reserva=()=>{const f={};return r2(S.st.reduce((s,o)=>{if(o.s!=='open'||o.side!=='C')return s;const n=f[o.t]??=Math.max(0,-tem(o.t));f[o.t]-=Math.min(o.q,n);return s+Math.max(0,-caixa(o.t,'C',o.q,o.px,n));},0));};
 const disp=()=>Math.max(0,r2(S.conta-reserva()));
-const dispQ=k=>Math.max(0,tem(k)-S.st.reduce((s,o)=>s+(o.s==='open'&&o.side==='V'&&o.t===k?o.q:0),0));
+const dispQ=k=>Math.max(0,tem(k)-aberto(k,'V')); // livre para vender
+const curto=k=>Math.max(0,-tem(k)-aberto(k,'C')); // vendido a descoberto que ainda falta recomprar
 const margem=()=>Object.keys(S.pos).reduce((s,k)=>s+Math.abs(S.pos[k].q)*TKS[k].marg,0);
 const garLivre=()=>Math.max(0,r2(patr()-margem()));
 // Falta garantia quando a ordem aumenta a exposição além do que está livre
@@ -29,9 +35,9 @@ const faltaGar=(k,q)=>{const p=S.pos[k].q;return (Math.abs(p+q)-Math.abs(p))*TKS
 const rent=()=>{const g=r2(patr()-S.aporte);return {g,p:g/S.aporte*100};};
 // Resultado de um ativo: total (contra o preço médio) e do dia (contra o fechamento anterior ou a compra de hoje)
 const pctDe=(a,b)=>b?(a/b-1)*100:0;
-const resTot=k=>({n:r2(valorDe(k)-tem(k)*(S.cust[k]?.avg||0)),p:pctDe(preco(k),S.cust[k]?.avg)});
-const resDia=k=>({n:r2(valorDe(k)-tem(k)*(S.cust[k]?.ref||0)),p:pctDe(preco(k),S.cust[k]?.ref)});
-const qtd=q=>fm(q,Number.isInteger(q)?0:q<.01?4:2);
+const resTot=k=>({n:r2(valorDe(k)-tem(k)*(S.cust[k]?.avg||0)),p:pctDe(preco(k),S.cust[k]?.avg)*(tem(k)<0?-1:1)});
+const resDia=k=>({n:r2(valorDe(k)-tem(k)*(S.cust[k]?.ref||0)),p:pctDe(preco(k),S.cust[k]?.ref)*(tem(k)<0?-1:1)});
+const qtd=q=>fm(q,Number.isInteger(q)?0:Math.abs(q)<.01?4:2);
 // Variação do dia dos contratos, contra o fechamento
 const varDT=k=>pctDe(S.pxs[k],TKS[k].f);
 
@@ -39,11 +45,11 @@ const varDT=k=>pctDe(S.pxs[k],TKS[k].f);
 const naHora=o=>o.mkt||(o.side==='C'?o.px>=ATIVOS[o.t].px:o.px<=ATIVOS[o.t].px);
 function execST(o){
   const k=o.t,c=o.side==='C',m=ATIVOS[k].px,x=o.mkt?m:c?Math.min(o.px,m):Math.max(o.px,m);
-  if(!c&&tem(k)<o.q){o.s='canc';return false;}
+  if(!c&&!o.vd&&tem(k)<o.q){o.s='canc';return false;} // vd: venda a descoberto aceita na confirmação
   o.env??=o.px;o.px=x;o.s='exec';o.f=o.q;o.novo=1;
-  const h=S.cust[k]??={q:0,avg:0,ref:0},n=h.q+(c?o.q:-o.q);
-  if(c){h.avg=(h.avg*h.q+x*o.q)/n;h.ref=(h.ref*h.q+x*o.q)/n;}
-  S.conta=r2(S.conta+(c?-1:1)*x*o.q);h.q=n;if(n<1e-6)delete S.cust[k];
+  const h=S.cust[k]??={q:0,avg:0,ref:0},n=h.q+(c?o.q:-o.q);S.conta=r2(S.conta+caixa(k,o.side,o.q,x,Math.max(0,c?-h.q:h.q)));
+  if(h.q*(c?1:-1)>=0){const a=Math.abs(h.q);h.avg=(h.avg*a+x*o.q)/(a+o.q);h.ref=(h.ref*a+x*o.q)/(a+o.q);}else if(n*h.q<0)h.avg=h.ref=x; // aumenta a posição ou vira de lado
+  h.q=n;if(Math.abs(n)<1e-6)delete S.cust[k];
   return true;
 }
 // Ordem do Swing Trade executada com o app aberto: atualiza a tela da vez e avisa
