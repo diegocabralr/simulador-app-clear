@@ -2,6 +2,8 @@
 
 Protótipo de estudo, navegável e bilíngue (PT/EN), do fluxo de Swing Trade e Day Trade. Saldos, preços, ordens e posições são fictícios e nada é enviado.
 
+No ar em https://simulador-clear.vercel.app
+
 - `src/`: telas, motor de navegação, dados e estilos
 - `img/`: imagens usadas nas telas
 - `tools/montar.mjs`: junta tudo em um único arquivo
