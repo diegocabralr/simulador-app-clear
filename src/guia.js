@@ -1,0 +1,46 @@
+/* Painel ao lado do celular, caminhos guiados e início */
+const feitos=new Set();let G=null;
+const CAM=[
+ {id:'dt',l:'Trocar para o Day Trade',m:'st',p:['[data-a=mode][data-v=dt]']},
+ {id:'comprar',l:'Comprar uma ação',m:'st',p:['.nv [data-v=negociar]','.ft [data-a=stOrdem][data-v=C]','#layer [data-a=stConfirma]']},
+ {id:'ordem',l:'Enviar uma ordem no gráfico',m:'dt',p:['[data-a=dtNeg],.nv [data-v=negociar]','.dsh [data-a=dtOrd][data-v=C]','#layer [data-a=dtConf]']},
+ {id:'chart',l:'Enviar ordem segurando no gráfico',m:'dt',p:['[data-a=dtNeg],.nv [data-v=negociar]','.dtk .cth:not([hidden])','.ctp:not(.vivo) [data-a=ctOrd][data-v=C]','#layer [data-a=dtConf]']},
+ {id:'grafico',l:'Ver o gráfico inteiro',m:'dt',p:['[data-a=dtNeg],.nv [data-v=negociar]','.dsh .gb']},
+ {id:'zerar',l:'Zerar todas as posições',m:'dt',p:['[data-a=zerar]','#layer [data-a=zConf]:not([aria-disabled=true])','#layer [data-v=pos][aria-checked=false]','#layer [data-v=ord][aria-checked=false]']},
+ {id:'resgatar',l:'Resgatar um investimento',m:'st',p:['[data-a=abrirResg]','[data-a=resgItem][data-v=TP25]','[data-a=resgCont]','[data-a=resgConf]']},
+];
+function guiar(id){const c=CAM.find(x=>x.id===id);$('#panel').classList.remove('open');recomeca(c.m,true);G=c;painel();guiaTick();}
+function guiaTick(){
+  const e=$('#gd');if(!G||d){e.classList.remove('on');return;}let al=null;const raizes=[stack.at(-1).el,...(SH?[$('#layer')]:[])];
+  if(!performance||performance.now()<trava){e.classList.remove('on');return;}
+  for(const q of G.p){const layer=q.startsWith('#layer');if(SH&&!layer)continue;for(const r of raizes){const x=(layer?document:r).querySelector(q);if(x&&visivel(x)&&!x.classList.contains('ld')){al=x;break;}}}
+  if(!al){e.classList.remove('on');return;}
+  const r=al.getBoundingClientRect(),s=scr.getBoundingClientRect(),dg=al.classList.contains('gb'),hl=al.classList.contains('cth');e.classList.toggle('drag',dg);e.classList.toggle('hold',hl);e.dataset.t=hl?t('Segure no gráfico'):'';
+  const w=dg||hl?48:r.width/K,h=dg||hl?48:r.height/K,x=(r.left-s.left)/K-(dg||hl?(48-r.width/K)/2:0),y=(r.top-s.top)/K-(dg?22:hl?(48-r.height/K)/2:0);
+  e.style.width=w+'px';e.style.height=h+'px';e.style.transform=`translate(${x}px,${y}px)`;e.style.borderRadius=dg||hl?'50%':(getComputedStyle(al).borderRadius==='0px'?'16px':getComputedStyle(al).borderRadius);e.classList.add('on');
+}
+setInterval(guiaTick,200);
+function guiaFeito(id,ok){if(!ok)return;feitos.add(id);if(G?.id===id)G=null;painel();guiaTick();}
+
+function painel(){
+  const hot=document.body.classList.contains('hot');
+  $('#panel').innerHTML=`<h1>${t('Simulador do app Clear')}</h1><p>${t('Toque, role e arraste na tela como faria no celular. O cursor vira o seu dedo.')}</p>
+  <h2>${t('Caminhos para experimentar')}</h2><ul class="tasks">${CAM.map(c=>`<li class="${feitos.has(c.id)?'ok':''} ${G?.id===c.id?'on':''}"><button data-g="${c.id}" ${G?.id===c.id?'aria-current="step"':''}><i>${CHK}</i><span>${t(c.l)}</span></button></li>`).join('')}</ul>
+  <p style="font-size:14px;margin-top:12px">${t('Escolha um caminho e siga o anel claro na tela, ou navegue livremente.')}</p>
+  <div class="ctl"><div class="seg" role="group" aria-label="${t('Idioma')}">${['pt','en'].map(l=>`<button data-l="${l}" aria-pressed="${LANG===l}">${l.toUpperCase()}</button>`).join('')}</div><button data-c="areas" aria-pressed="${hot}">${t('Mostrar áreas de toque')}</button><button data-c="reset">${t('Recomeçar')}</button></div>
+  <small>${t('Protótipo de estudo. Saldos, preços, ordens e posições são fictícios e nada é enviado.')}</small>`;
+  $('#fab').textContent=t('Caminhos e opções');
+}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset;if(f.g)guiar(f.g);else if(f.l)idioma(f.l);else if(f.c==='areas')A.areas();else if(f.c==='reset'){feitos.clear();$('#panel').classList.remove('open');recomeca();}});
+$('#fab').onclick=()=>$('#panel').classList.toggle('open');
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel,#fab'))$('#panel').classList.remove('open');});
+function idioma(l){if(LANG===l)return;LANG=l;document.documentElement.lang=l==='en'?'en':'pt-BR';padOff();const r=raiz();r.el.innerHTML=V.raiz(r.p,r);M.raiz(r);stack.slice(1).forEach(atualiza);if(SH&&!$('#layer [data-a=idioma]'))closeSheet();painel();try{localStorage.setItem('clear-sim-lang',l);}catch{}}
+function recomeca(m='st',g){
+  timers.forEach(clearTimeout);timers.clear();padOff();TS?.remove();TS=null;SH=null;$('#layer').innerHTML='';D?.para?.();D=null;G=null;S=novoEstado();S.mode=m;semeia();ultTotal=null;trava=0;
+  stack.splice(0).forEach(s=>s.el.remove());const s=cria('raiz');$('#stack').append(s.el);stack.push(s);M.raiz(s);painel();guiaTick();
+}
+try{const l=localStorage.getItem('clear-sim-lang');if(l==='en')LANG='en';}catch{}
+semeia();recomeca();fit();addEventListener('resize',fit);
+document.fonts?.ready.then(()=>{fit();});
+// Teclas Enter e espaço nos campos que abrem o teclado
+scr.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.stopPropagation();e.target.click();}});
