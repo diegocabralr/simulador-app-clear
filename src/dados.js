@@ -13,6 +13,9 @@ const ATIVOS={
  BBSE3:{n:'BB Seguridade',l:'bbse',px:31.34,ch:.02},
  OIBR3:{n:'Oi S.A',l:'oi',px:2.30,ch:-2.13},
  VIVA3:{n:'Vivara S.A',l:'viva',px:22.39,ch:-1.45},
+ PETR4:{n:'Petrobras',l:'petr',px:37.42,ch:.36},
+ YDUQ3:{n:'Yduqs',l:'yduq',px:13.18,ch:-.85},
+ JBSS32:{n:'JBS',l:'jbs',px:76.40,ch:.22},
  BBAS3:{n:'Banco do Brasil',l:'bbas',px:27.50,ch:1.12},
  // ETFs das telas temáticas
  HODL11:{n:'Hashdex Bitcoin',l:'btc',px:58.40,ch:1.12,etf:1},HASH11:{n:'Hashdex Nasdaq Crypto',l:'lg_eth',px:61.20,ch:.84,etf:1},BITH11:{n:'Hashdex Bitcoin Full',l:'btc',px:79.10,ch:1.35,etf:1},
@@ -26,7 +29,7 @@ const cust0=()=>Object.fromEntries(Object.entries(CUST0).map(([k,[q,avg,ref]])=>
 const bol0=()=>({st:{k:'VALE3',tabs:['VALE3']},dt:{k:'WDOF26',tabs:['WDOF26']}});
 const LISTAS={fav:['BBSE3','VALE3','ITUB4','OIBR3','VIVA3'],up:['BBAS3','BOVA11','HGLH11','VALE3','BBSE3'],down:['OIBR3','VIVA3','ITUB4','KNRI11']};
 
-const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,pts:false,bk:false,bol:bol0(),
+const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,pts:false,bk:false,est:{},mp:'petro',bol:bol0(),
  conta:3000,aporte:5441.77,cust:cust0(),ovis:{st:'lista',dt:'lista'},cols:{st:null,dt:null},lista:'fav',erros:false,err:{},
  rf:[{id:'r1',n:'CDB Banco Inter - MAI/2027',q:12,val:100,s:'open',h:'17:59:32',taxa:'106% do CDI',venc:'15/05/2027',data:'18/10/2024'},{id:'r2',n:'CDB Banco Sofisa - NOV/2026',q:10,val:100,s:'exec',h:'17:59:32',taxa:'104% do CDI',venc:'16/11/2026',data:'25/04/2025'}],
  st:[{id:1,t:'BBAS3',q:10,f:0,px:27,s:'open',side:'C'},{id:2,t:'OIBR3',q:100,f:0,px:2.3,s:'canc',side:'C'},{id:3,t:'ITUB4',q:29,f:29,px:12.2,s:'exec',side:'C'}],

@@ -122,16 +122,19 @@ const stack=[];const V={},M={};
 function cria(n,p){const el=document.createElement('section');el.className='scr '+n;const s={n,p:p||{},el};el.innerHTML=V[n](s.p,s);return s;}
 const an=(el,k,ms,o={})=>el.animate(k,{duration:RM?1:ms,easing:OUT,fill:'backwards',...o});
 function push(n,p,dir='x'){
-  padOff();const a=stack.at(-1),s=cria(n,p);$('#stack').append(s.el);stack.push(s);M[n]?.(s);a.el.inert=true;trancar(260);
-  const T=dir==='x'?'translateX(100%)':'translateY(100%)';an(s.el,[{transform:T},{transform:'none'}],380);
-  if(dir==='x')an(a.el,[{transform:'none'},{transform:'translateX(-24%)'}],380);
-  later(()=>{if(stack.at(-1)!==a)a.el.style.visibility='hidden';},RM?10:400);s.dir=dir;return s;
+  padOff();const a=stack.at(-1),s=cria(n,p);$('#stack').append(s.el);stack.push(s);M[n]?.(s);a.el.inert=true;trancar(260);s.dir=dir;
+  passa(a.el,s.el,dir,1,()=>{if(stack.at(-1)!==a)a.el.style.visibility='hidden';});return s;
+}
+/* A tela que sai some antes de a outra aparecer: nunca há duas telas legíveis ao mesmo tempo nem um corte entre elas.
+   O lado do movimento conta a hierarquia: entrar anda para a frente (ou sobe), voltar anda para trás (ou desce). */
+function passa(sai,entra,dir,s,ok){const E=dir==='x'?'X':'Y',n=(dir==='x'?32:48)*s,fim=()=>{ok();q.cancel();};
+  [sai,entra].forEach(e=>e.getAnimations().forEach(a=>{if(!(a instanceof CSSTransition))a.cancel();}));
+  const q=an(sai,[{opacity:1,transform:'none'},{opacity:0,transform:`translate${E}(${-n/3}px)`}],90,{easing:'ease-in',fill:'both'});q.onfinish=fim;
+  an(entra,[{opacity:0,transform:`translate${E}(${n}px)`},{opacity:1,transform:'none'}],300,{delay:RM?0:80});
 }
 function pop(k=1){
   padOff();const s=stack.at(-1);if(stack.length<2)return;const tirar=stack.splice(Math.max(1,stack.length-k));const a=stack.at(-1);
-  tirar.forEach(x=>{x.off?.();if(x!==s)x.el.remove();});a.el.style.visibility='';a.el.inert=false;trancar(260);atualiza(a);
-  if(s.dir==='x')an(a.el,[{transform:'translateX(-24%)'},{transform:'none'}],340);
-  an(s.el,[{transform:'none'},{transform:s.dir==='x'?'translateX(100%)':'translateY(100%)'}],340,{fill:'forwards'}).onfinish=()=>s.el.remove();
+  tirar.forEach(x=>{x.off?.();if(x!==s)x.el.remove();});a.el.style.visibility='';a.el.inert=false;trancar(260);atualiza(a);s.el.inert=true;passa(s.el,a.el,s.dir,-1,()=>s.el.remove());
 }
 function atualiza(s){ // redesenha mantendo a rolagem
   if(s.up){s.up();return;}const ps=$$('.sy,.sx',s.el).map(x=>[x.scrollTop,x.scrollLeft]);s.el.innerHTML=V[s.n](s.p,s);
@@ -142,8 +145,8 @@ const tudo=()=>stack.forEach(atualiza);
 /* ---------- Folha ---------- */
 let SH=null;
 function sheet(html,o={}){if(TS&&!o.toast)fechaToast();
-  if(SH)SH.el.remove(),SH=null;const el=document.createElement('div');el.innerHTML=`<div class="ov"></div><div class="sht" role="dialog" aria-modal="true" data-drag="sheet"><button class="ic" data-a="closeSheet" aria-label="${t('Fechar')}">${ic('close')}</button><div class="shc"><div class="grb"><i class="gb"></i></div>${html}</div></div>`;
-  TP?.remove();TP=null;$('#layer').append(el);SH={el,c:$('.sht',el),html:o.html};stack.at(-1).el.inert=true;an(SH.c,[{transform:'translateY(100%)'},{transform:'none'}],420);trancar(220);$('.ov',el).onclick=e=>{e.stopPropagation();if(!noclick)closeSheet();};
+  const h0=SH&&o.troca?SH.c.offsetHeight+(SH.y||0):0;if(SH)SH.el.remove(),SH=null;const el=document.createElement('div');el.innerHTML=`<div class="ov"></div><div class="sht" role="dialog" aria-modal="true" data-drag="sheet"><button class="ic" data-a="closeSheet" aria-label="${t('Fechar')}">${ic('close')}</button><div class="shc"><div class="grb"><i class="gb"></i></div>${html}</div></div>`;
+  TP?.remove();TP=null;$('#layer').append(el);SH={el,c:$('.sht',el),html:o.html};stack.at(-1).el.inert=true;if(h0){$('.ov',el).style.animation='none';an(SH.c,[{transform:`translateY(${SH.c.offsetHeight-h0}px)`},{transform:'none'}],320);$$('.shc>:not(.grb)',el).forEach(x=>an(x,[{opacity:0},{opacity:1}],240));}else an(SH.c,[{transform:'translateY(100%)'},{transform:'none'}],420);trancar(220);$('.ov',el).onclick=e=>{e.stopPropagation();if(!noclick)closeSheet();};
 }
 function closeSheet(cb){if(!SH){cb?.();return;}const s=SH;SH=null;stack.at(-1).el.inert=false;s.el.inert=true;const y=s.y||0;
   an($('.ov',s.el),[{opacity:1},{opacity:0}],260,{fill:'forwards'});an(s.c,[{transform:`translateY(${y}px)`},{transform:'translateY(115%)'}],300,{fill:'forwards',easing:'cubic-bezier(.4,0,.8,.4)'}).onfinish=()=>{s.el.remove();};later(()=>cb?.(),RM?10:240);}

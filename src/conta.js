@@ -77,7 +77,7 @@ function salva(){
   try{
     const n=x=>Math.round(x*10)/10,cs={},sim={};
     for(const k in CS){cs[k]=CS[k].map(c=>[n(c.o),n(c.c),n(c.h),n(c.l),n(c.v)]);sim[k]=[n(SIM[k].cur),n(SIM[k].tg)];}
-    localStorage.setItem(CHV,JSON.stringify({v:1,S,OID,cs,sim,ok:[...feitos],hot:document.body.classList.contains('hot')}));
+    localStorage.setItem(CHV,JSON.stringify({v:1,S,OID,cs,sim,nv:Object.fromEntries(Object.keys(CS).map(k=>[k,CS[k].n||0])),ok:[...feitos],hot:document.body.classList.contains('hot')}));
   }catch{}
 }
 function carrega(){
@@ -90,7 +90,7 @@ function carrega(){
     if(!bom)return false;
     for(const k in b)if(k in e)b[k]=e[k]; // só as chaves que esta versão conhece
     S=b;S.tab='inicio';S.oq='';OID=x.OID;[...S.st,...S.dt].forEach(o=>{o.novo=0;});
-    CS={};SIM={};for(const k in TKS){CS[k]=x.cs[k].map(([o,c,h,l,v])=>({o,c,h,l,v}));SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);}
+    CS={};SIM={};for(const k in TKS){CS[k]=x.cs[k].map(([o,c,h,l,v])=>({o,c,h,l,v}));CS[k].n=x.nv?.[k]||0;SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);}for(const k in S.est)if(!ESTD[k])delete S.est[k];if(!SETOR[S.mp])S.mp='petro';
     TK='WDOF26';aplica();C=CS[TK];(x.ok||[]).forEach(i=>feitos.add(i));document.body.classList.toggle('hot',!!x.hot);
     return true;
   }catch{return false;}

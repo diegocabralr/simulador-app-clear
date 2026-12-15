@@ -283,7 +283,7 @@ html[lang=en] .ohlc{font-size:11.5px}.ohlc b{color:#fff}
 .met div{padding:0 14px 0 12px;border-right:1px solid rgba(255,255,255,.2);white-space:nowrap;height:40px;flex:none}
 .met div:first-child{padding-left:16px}.met div:last-child{border:0}.met span{display:block;color:var(--lab)}.met b{display:block}
 .met .tag{display:inline-block;height:20px;line-height:20px}.met b span{display:inline}.met b .up{color:var(--gr)}.met b .dn{color:var(--rd)}
-.exp{position:absolute;right:16px;width:32px;height:32px;z-index:3;background:rgba(40,40,110,.9)}
+.exp{position:absolute;right:16px;width:32px;height:32px;z-index:3;background:#28286E}
 .dsh{position:absolute;left:0;right:0;background:var(--card);border-radius:24px 24px 0 0;overflow:hidden;z-index:4;touch-action:none;--bgf:var(--card)}
 .dsh .gb{position:absolute;left:50%;top:16px;margin-left:-24px}
 .dsh .inn{position:absolute;left:0;right:0;bottom:0;height:252px}
@@ -379,7 +379,8 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .lvl i{position:absolute;left:0;right:0;top:4px;height:32px;background:rgba(242,128,128,.12);clip-path:inset(0 0 0 100%);transition:clip-path .45s var(--out)}.lvl .v i{background:rgba(62,234,155,.12);clip-path:inset(0 100% 0 0)}
 .dtk.lv .lvl i{animation:lvc .5s var(--out) calc(min(var(--i),14)*18ms) backwards}.dtk.lv .lvl .v i{animation-name:lvv}
 @keyframes lvc{from{clip-path:inset(0 0 0 100%)}}@keyframes lvv{from{clip-path:inset(0 100% 0 0)}}
-.tl1{transition:right .28s var(--out)}.dtk.alto .tl1{right:56px}.dtk.alto .exp{background:rgba(255,255,255,.12)}
+/* A última linha do book rola até acima do botão de expandir */
+.lvs>div{padding-bottom:56px}.lvs{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent calc(100% - 12px));mask-image:linear-gradient(#000 calc(100% - 64px),transparent calc(100% - 12px))}
 /* Chart trading (Figma 612:504990): compra acima da linha, venda abaixo e alça de 40 px */
 .cp{transition:opacity .2s}.cp.sob{opacity:.18;pointer-events:none}
 .ctp{position:absolute;left:0;top:0;width:375px;height:0;z-index:3;pointer-events:none;transition:opacity .2s;will-change:transform}.ctp[hidden]{display:none}
@@ -444,3 +445,31 @@ button.inl{height:28px}button.inl svg{color:var(--pri)}[data-x=pxi] .i{color:var
 .cpos{background:var(--card);border-radius:24px;padding:16px 0}.cpos>div{display:grid;gap:8px;padding:0 16px}.cpos .kv{height:24px;font-size:14px;line-height:24px}.cpos .res{display:flex;align-items:center;gap:8px}.cpos .res b.s12{font-size:12px;font-weight:500}
 .cpos button{display:flex;justify-content:space-between;align-items:center;width:100%;height:37px;margin-top:24px;padding:12px 16px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;line-height:24px;font-weight:500}
 .fbk>svg{display:block;margin-bottom:16px}.fbk b{display:block;font-size:16px;line-height:24px}.fbk p{margin-top:8px;font-size:14px;line-height:24px;color:var(--hint)}
+/* Folhas de opções e estudos (Figma 35:135242, 35:135234 e 35:135206) */
+.shc{position:relative}.shc::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 1px);height:240px;background:var(--card)}
+.shh{margin-top:16px}
+.opi{display:flex;align-items:center;gap:12px;width:100%;height:81px;padding:24px 0 16px;border-bottom:1px solid rgba(255,255,255,.12)}.opi:last-child{border:0;height:72px;padding-bottom:8px}.opi .ic{color:var(--lab)}.opi.press,.esl button.press{transform:none;opacity:.64}
+.esl{margin:16px 0 0}.esl button{display:flex;align-items:center;gap:12px;width:100%;height:56px}
+.rd{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff;transition:box-shadow .2s var(--out);flex:none}[aria-checked=true] .rd{box-shadow:inset 0 0 0 8px #fff}
+.esc{width:20px;height:20px;border-radius:50%;background:var(--pri);display:grid;place-items:center;flex:none}.esc svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Parâmetros do estudo (Figma 35:135152, 35:135171 e 35:135180) */
+.esp{font-size:20px;line-height:32px;margin-bottom:16px}
+.esr{display:flex;align-items:center;gap:16px;width:100%;height:57px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12);transition:border-color .2s}.esr:last-child:not(.ct){border-color:transparent}.esr.foc{border-color:var(--pri)!important}.esr.ct{gap:8px}
+.esm{position:relative;width:32px;height:32px;border-radius:50%;background:rgba(1,184,254,.16);color:var(--pri);display:grid;place-items:center;flex:none}.esm::after{content:'';position:absolute;inset:-4px}.esm[aria-disabled=true]{background:rgba(255,255,255,.12);color:var(--mut)}.esm.press{transform:scale(.92)}
+.esv{width:48px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:30px;text-align:center}
+/* Legenda dos estudos sobre o gráfico */
+.lgd{position:absolute;left:0;top:182px;width:300px;display:flex;gap:8px;padding:0 24px 0 16px;z-index:2;pointer-events:none;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 276px,transparent);mask-image:linear-gradient(90deg,#000 276px,transparent)}
+.lgp .lgc{position:absolute;left:16px;top:0;z-index:2}
+.lgc{display:flex;flex:none;height:24px;border-radius:8px;background:rgba(22,20,91,.8);font-size:12px;line-height:24px;color:var(--lab);white-space:nowrap;pointer-events:auto}
+.lgc button{position:relative;display:flex;align-items:center;gap:6px;padding:0 2px 0 8px}.lgc button::after{content:'';position:absolute;inset:-8px 0}.lgc .x{width:28px;padding:0;justify-content:center}.lgc u{width:8px;height:8px;border-radius:50%}.lgc em{font-style:normal;color:#fff;font-variant-numeric:tabular-nums}.lgc em:empty{display:none}
+.lgw{transition:opacity .2s,visibility 0s}.dtk.lv .lgw{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.dtk.lv .lgw *{visibility:hidden!important}
+/* Explorar do Day Trade (Figma 641:507105) */
+.ttl.xd{margin:48px 0 24px;align-items:flex-start}div>.ttl.xd:only-child{margin:0}
+.mpc .chip{font-size:12px}.mpg{margin-top:16px;height:259px;padding:16px;border-radius:16px;background:var(--card);display:grid;grid-template-rows:91px 91px 37px;gap:4px}
+.mpr{display:flex;gap:4px;min-width:0}.mpt{flex:1 1 0;min-width:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:24px;color:#fff;overflow:hidden;white-space:nowrap;transition:background-color .6s,transform .2s var(--out)}.mpt.press{transform:scale(.96)}.mpt span{font-weight:500}.mpt .tri{border-width:4px;border-bottom-width:7px;margin-right:4px}.mpt .tri.d{border-bottom-width:0;border-top-width:7px}
+.viv{position:relative;height:196px;margin-top:-8px;border-radius:24px;overflow:hidden;background:var(--card) 40% 0/112% auto}.viv::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(rgba(22,20,91,0),rgba(22,20,91,.92) 86%)}.viv .tg2{left:16px;right:auto;z-index:1}.viv button{position:absolute;z-index:1;left:16px;bottom:16px;width:48px;height:48px;display:grid;place-items:center}.viv button+button{left:auto;right:16px}
+.agd button{display:flex;align-items:center;gap:12px;width:100%;height:44px;text-align:left;font-size:14px;line-height:24px}.agd button+button{margin-top:16px}.agd .logo{width:40px;height:40px}.agd b{display:block;white-space:nowrap;line-height:20px}.agd .grow{min-width:0}.agh{display:flex;align-items:center}.agh>i{width:1px;height:16px;background:rgba(255,255,255,.24);margin:0 12px}.est{display:flex;gap:4px}.est u{color:var(--mut)}.est u.on{color:#F7C028}.est svg{width:12px;height:12px}
+.nth{display:flex;align-items:flex-end;width:100%;height:208px;margin-top:-8px;padding:16px;border-radius:24px;background:var(--card) center/cover;position:relative;overflow:hidden;text-align:left}.nth::before{content:'';position:absolute;inset:25% 0 0;background:linear-gradient(rgba(22,20,91,0),rgba(22,20,91,.88) 62%,var(--card))}.nth b{position:relative;line-height:24px}
+.nth.press,.ntb.press,.agd button.press{transform:scale(.985)}
+.ntc{padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12)}.ntc:last-of-type{border:0}.nth+.ntc{margin-top:12px}.ntb{display:flex;align-items:center;gap:16px;width:100%;height:75px;text-align:left}.ntb .s12,.ntt{display:block}.ntb .s12{font-weight:500}.ntt{line-height:24px;max-height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntb i{flex:none;width:96px;height:75px;border-radius:16px;background:center/cover}
+.ntk{display:inline-flex;align-items:center;gap:8px;height:40px;margin-top:8px;padding:0 16px 0 8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px;line-height:16px;color:var(--lab)}.ntk b{margin-left:4px}.ntk.press{transform:scale(.96)}

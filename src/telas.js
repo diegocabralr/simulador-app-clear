@@ -17,7 +17,7 @@ V.raiz=(p,s)=>{s.el.classList.toggle('dt',S.mode==='dt');return `<div class="dtb
  <div class="tg" role="tablist"><i></i>${svgTG()}<button role="tab" data-a="mode" data-v="st" aria-selected="${S.mode==='st'}">Swing trade</button><button role="tab" data-a="mode" data-v="dt" aria-selected="${S.mode==='dt'}">Day trade</button></div></header>
  <div class="bd">${corpo()}</div><nav class="nv">${navH()}</nav>`;};
 M.raiz=s=>{s.up=()=>{const y=$('.bd .sy',s.el),sx=$$('.bd .sx',s.el).map(x=>x.scrollLeft),top=y?y.scrollTop:0,k=s.k;s.k=S.tab+S.mode;$('.bd',s.el).innerHTML=corpo();$('.nv',s.el).innerHTML=navH();if(!k||k===s.k){const n=$('.bd .sy',s.el);if(n)n.scrollTop=top;$$('.bd .sx',s.el).forEach((x,i)=>x.scrollLeft=sx[i]||0);}posCorpo(s);};s.k=S.tab+S.mode;posCorpo(s);};
-const corpo=(e='')=>`<div class="sy"><div class="in ${e}">${S.tab==='explorar'?explorar():S.tab==='ordens'?ordens():S.mode==='st'?inicioST():inicioDT()}</div></div>`;
+const corpo=(e='')=>`<div class="sy"><div class="in ${e}">${S.tab==='explorar'?(S.mode==='dt'?explorarDT():explorar()):S.tab==='ordens'?ordens():S.mode==='st'?inicioST():inicioDT()}</div></div>`;
 let ultTotal=null;
 function posCorpo(s){
   const tb=$('.tabs',s.el);if(tb)tabInd(tb);
@@ -31,7 +31,7 @@ const raiz=()=>stack[0];
 // depois de 400 ms o conteúdo entra em 300 ms e o contorno do toggle faz a varredura de 2 s.
 A.mode=(m,b)=>{if(S.mode===m)return;S.mode=m;fechaToast();const s=raiz(),el=s.el;contorno.para(el);el.classList.toggle('dt',m==='dt');$$('.tg button',el).forEach(x=>x.setAttribute('aria-selected',x.dataset.v===m));
   trancar(900);calma(TGT.mola+TGT.espera+2600);const tk=A.mode.tk=(A.mode.tk||0)+1,bd=$('.bd',el),vai=$$('.bd>.sy,.bd>.sk',el);
-  bd.insertAdjacentHTML('beforeend',S.tab==='inicio'?`<div class="sk">${esq()}</div>`:'<div class="sk"><i style="left:16px;top:24px;width:140px;height:24px"></i><i style="left:16px;top:64px;width:343px;height:72px;border-radius:24px"></i><i style="left:16px;top:152px;width:343px;height:72px;border-radius:24px"></i></div>');
+  bd.insertAdjacentHTML('beforeend',S.tab!=='ordens'?`<div class="sk">${S.tab==='explorar'?esqX(m==='dt'):esq()}</div>`:'<div class="sk"><i style="left:16px;top:24px;width:140px;height:24px"></i><i style="left:16px;top:64px;width:343px;height:72px;border-radius:24px"></i><i style="left:16px;top:152px;width:343px;height:72px;border-radius:24px"></i></div>');
   const sk=bd.lastElementChild;an(sk,[{opacity:0},{opacity:1}],TGT.mola,{easing:GENTLE()});
   vai.forEach(x=>{x.inert=true;x.classList.add('sai');an(x,[{opacity:1},{opacity:0}],TGT.mola,{easing:GENTLE(),fill:'forwards'});});
   const fim=A.mode.pend=()=>{if(A.mode.pend===fim)A.mode.pend=null;if(!el.isConnected)return;contorno(el,m);guiaFeito('dt',m==='dt');};
@@ -43,7 +43,7 @@ function subir(el){const e=$('.val',el),ls=$$('[data-p]',el);if(!e)return;odo(e,
   later(()=>{odo(e,brl(a));ls[0]?.classList.add('hl');},480);later(()=>{odo(e,brl(b));ls[1]?.classList.add('hl');},1250);}
 A.nav=k=>{if(k==='negociar'){S.mode==='dt'?A.dtNeg():push('boleta',{k:S.bol.st.k,tabs:[...S.bol.st.tabs]});return;}irAba(k);};
 function irAba(k){const s=raiz();if(A.mode.pend){A.mode.tk++;A.mode.pend();}const m=S.tab!==k;S.tab=k;S.oq='';ultTotal=null;$('.bd',s.el).innerHTML=corpo(m?'enter':'');s.k=S.tab+S.mode;$('.nv',s.el).innerHTML=navH();posCorpo(s);}
-A.irOrdens=()=>{fechaToast();S.otab='bolsa';S.ostatus='';S.tab='ordens';S.oq='';if(SH)closeSheet();raiz().k='';stack.length>1?pop(stack.length-1):irAba('ordens');};
+A.irOrdens=()=>{fechaToast();if(S.mode==='dt'&&stack.some(s=>s.n==='boleta')){S.mode='st';const e=raiz().el;e.classList.remove('dt');$$('.tg button',e).forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='st'));}S.otab='bolsa';S.ostatus='';S.tab='ordens';S.oq='';if(SH)closeSheet();raiz().k='';stack.length>1?pop(stack.length-1):irAba('ordens');};
 A.nd=()=>dica();A.back=()=>pop();A.casa=()=>pop(stack.length-1);A.closeSheet=()=>closeSheet();A.fechaToast=()=>fechaToast();A.tec=c=>tecla(c);A.padOff=()=>padOff();
 A.olho=()=>{S.hide=!S.hide;const s=raiz(),b=$('[data-a=olho]',s.el);b.innerHTML=ic(S.hide?'eyeoff':'eye');b.setAttribute('aria-pressed',S.hide);s.up();};
 
