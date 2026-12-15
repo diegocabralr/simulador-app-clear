@@ -237,7 +237,7 @@ M.cota=s=>{const c=$('.anl',s.el),L=$$('.ana',c),d=$$('.pts i',s.el),f=()=>{cons
 A.cotaRes=(x,b)=>{const s=stack.at(-1),e=b.nextElementSibling,ab=e.hidden;s.p.res0=!ab;b.setAttribute('aria-expanded',ab);e.getAnimations().forEach(q=>q.cancel());e.hidden=false;const h=e.scrollHeight+'px',K_=[{height:'0px',opacity:0},{height:h,opacity:1}];an(e,ab?K_:K_.reverse(),280).onfinish=()=>{e.hidden=!ab;};};
 
 /* ---------- Disponível para negociar (Figma 649:507721) ---------- */
-// De onde sai o saldo projetado. As linhas somam o total, que é o mesmo "Disponível para negociar" do Início e da boleta.
+// De onde sai o saldo projetado. As linhas somam o total, que é o mesmo "Disponível para negociar" do Início e da boleta; depois de comprar acima do saldo ele fica negativo (o que falta cobrir) e o disponível vai a zero.
 // D+1 e D+2 ficam em zero porque aqui a compra e a venda executadas entram na conta na hora; o Day Trade aberto só entra ao encerrar.
 const dispL=()=>[['Saldo Conta Investimento',S.conta],['D+1 • '+t('28/04'),0],['D+2 • '+t('29/04'),0],['Resultado total em Day Trade',0],['Compras em aberto',-reserva()]];
 V.dispo=()=>{const L=dispL(),tot=v(brl(r2(L.reduce((a,x)=>a+x[1],0)))),sn=n=>(n>0?'+':'')+brl(n||0);
@@ -267,6 +267,9 @@ function cardPos(k){if(!tem(k))return semItens('Sem posição','Quando você com
 // O ícone de informação explica de onde sai cada valor
 const CONTAS={est:'Preço vezes a quantidade',gar:'Saldo e investimentos, menos a margem em uso',disp:'Saldo da conta, menos as ordens em aberto'};
 A.conta=k=>dica(CONTAS[k]);
+// Aviso abaixo da quantidade (Figma 659:512974): comprar acima do saldo é permitido; vender mais do que se tem, não
+const acimaSaldo=p=>estim(p)>disp()+.001;
+function avisoQ(p){const n=dispQ(p.k);return p.exc===p.q&&p.q>n?['dn',t('Você só tem {n} para vender.').replace('{n}',qtd(n))]:p.q&&acimaSaldo(p)?['mut',t('Valor maior que seu saldo. Use suas garantias ou adicione saldo em até 2 dias úteis.')]:['',''];}
 V.boleta=p=>{p.tabs??=[p.k];S.bol.st={k:p.k,tabs:[...p.tabs]};const a=ATIVOS[p.k];p.q??=100;p.mkt??=true;p.px??=a.px;p.tab??='of';const B=[[500,'40K'],['2,7K','35K'],['9,4K','92K'],[100,'13K'],['1,5K','24K'],['2,3K',400],['7,7K','2,2K'],['7,7K','35K'],['6,1K','22K'],['5,8K','13K'],['3,2K','24K'],['1,9K',400]];
  const corpo_=p.tab==='of'?`<div class="bk h"><i style="font-style:normal">${t('Qtd.')}</i><i style="font-style:normal">${t('Compra')}</i><i style="font-style:normal">${t('Venda')}</i><i style="font-style:normal">${t('Qtd.')}</i></div>${B.map((b,i)=>`<div class="bk"><i style="font-style:normal">${b[0]}</i><span class="c">${fm(a.px-.01*(i+1))}</span><span class="v">${fm(a.px+.01*i)}</span><i style="font-style:normal">${b[1]}</i></div>`).join('')}`
  :p.tab==='po'?cardPos(p.k)
@@ -276,13 +279,14 @@ V.boleta=p=>{p.tabs??=[p.k];S.bol.st={k:p.k,tabs:[...p.tabs]};const a=ATIVOS[p.k
  <div class="li" style="margin:16px 0;min-height:48px">${logo(p.k)}<span class="grow"><b>${p.k}</b><span class="s12 mut">${a.n}</span></span><span class="r"><b>${brl(a.px)}</b><b>${pct(a.ch)}</b></span></div>
  <div class="box" data-a="edPx" data-f="px" role="button" tabindex="0" aria-label="${t('Preço')}"><span class="lab">${t('Preço')}</span><b data-x="px"></b><span class="e"></span><span data-x="pxi"></span></div>
  <div class="box" style="margin-top:16px" data-a="edQ" data-f="q" role="button" tabindex="0" aria-label="${t('Quantidade')}"><span class="fl">${t('Quantidade')}</span><span class="lab">${t('Qtd')}</span><b data-x="q"></b><span class="e"></span><button class="pm" data-a="qMenos" aria-label="${t('Diminuir')}">${ic('minus')}</button><button class="pm" data-a="qMais" aria-label="${t('Aumentar')}">${ic('plus')}</button></div>
- <div style="margin-top:14px">${[['Valor estimado','est',''],['Garantia livre','gar',v(brl(garLivre()))],['Disponível para negociar','disp',v(brl(disp()))]].map(([l,k,x])=>`<div class="kv s14" style="height:28px"><span class="lab inl">${t(l)}<button data-a="conta" data-v="${k}" aria-label="${t('Entenda este valor')}: ${t(l)}">${ic('info')}</button></span><b data-x="${k}">${x}</b></div>`).join('')}<div class="kv s14" style="height:28px"><button class="inl" data-a="nd"><b>${t('Validade')}: ${t('Hoje')}</b>${ic('edit16')}</button><span class="dn s12" data-x="err" role="status"></span></div></div>
+ ${(([c,x])=>`<div class="msg ${c?'on':''}"><div><p class="s12 ${c}" data-x="err" role="status">${x}</p></div></div>`)(avisoQ(p))}
+ <div style="margin-top:14px">${[['Valor estimado','est',''],['Garantia livre','gar',v(brl(garLivre()))],['Disponível para negociar','disp',v(brl(disp()))]].map(([l,k,x])=>`<div class="kv s14" style="height:28px"><span class="lab inl">${t(l)}<button data-a="conta" data-v="${k}" aria-label="${t('Entenda este valor')}: ${t(l)}">${ic('info')}</button></span><b data-x="${k}">${x}</b></div>`).join('')}<div class="kv s14" style="height:28px"><button class="inl" data-a="nd"><b>${t('Validade')}: ${t('Hoje')}</b>${ic('edit16')}</button></div></div>
  <div class="tabs tbo">${[['po','Posição'],['of','Ofertas'],['or','Ordens']].map(([k,l])=>`<button class="${p.tab===k?'on':''}" data-a="bTab" data-v="${k}">${t(l)}</button>`).join('')}<i></i></div>${corpo_}</div></div>
  <div class="ft">${bt('Vender','stOrdem','s','V')}${bt('Comprar','stOrdem','p','C')}</div>`;};
 M.boleta=s=>{tabInd($('.tabs',s.el));pintaB(s);};
 function pintaB(s){const p=s.p,g=x=>$(`[data-x=${x}]`,s.el),e=estim(p),pad=PAD&&s.el.contains(PAD.el)?PAD.el.dataset.f:'',car='<i class="car"></i>';g('q').innerHTML=p.q+(pad==='q'?car:'');g('px').innerHTML=(p.mkt?t('A mercado'):brl(p.px))+(pad==='px'?car:'');
- g('pxi').innerHTML=p.mkt?ic('edit'):`<button class="chip on" data-a="mkt">${t('A mercado')}</button>`;g('est').innerHTML=v(brl(e));const alto=e>disp()+.001;g('err').textContent=!p.q?'':alto?t('Acima do disponível.'):'';
- $('[data-a=stOrdem][data-v=C]',s.el).setAttribute('aria-disabled',alto||!p.q);$('[data-a=stOrdem][data-v=V]',s.el).setAttribute('aria-disabled',!p.q||!dispQ(p.k));}
+ g('pxi').innerHTML=p.mkt?ic('edit'):`<button class="chip on" data-a="mkt">${t('A mercado')}</button>`;g('est').innerHTML=v(brl(e));const [c,x]=avisoQ(p),er=g('err');er.closest('.msg').classList.toggle('on',!!c);if(c){er.className='s12 '+c;if(er.textContent!==x)er.textContent=x;}
+ $('[data-a=stOrdem][data-v=C]',s.el).setAttribute('aria-disabled',!p.q);$('[data-a=stOrdem][data-v=V]',s.el).setAttribute('aria-disabled',!p.q||!dispQ(p.k));}
 const bs=()=>stack.at(-1);
 A.bTab=k=>{const s=bs();padOff();const i=$('.tabs i',s.el).style.transform;s.p.tab=k;atualiza(s);const n=$('.tabs i',s.el),f=n.style.transform;n.style.transition='none';n.style.transform=i;void n.offsetWidth;n.style.transition='';n.style.transform=f;};
 const passo=p=>p.q>=100||p.k.endsWith('11')&&p.q>=100?100:p.q<10?1:10;
@@ -291,9 +295,9 @@ A.edQ=(x,b)=>{const s=bs();padOn({el:b,tipo:'int',val:()=>s.p.q,set:n=>{s.p.q=n;
 A.edPx=(x,b)=>{const s=bs();s.p.mkt=false;padOn({el:b,tipo:'money',val:()=>s.p.px,set:n=>{s.p.px=n;pintaB(s);},done:()=>{if(!s.p.px){s.p.px=ATIVOS[s.p.k].px;s.p.mkt=true;}pintaB(s);}});pintaB(s);};
 A.mkt=()=>{const s=bs();padOff();s.p.mkt=true;s.p.px=ATIVOS[s.p.k].px;pintaB(s);};
 A.stOrdem=sd=>{padOff();const s=bs(),p=s.p,e=estim(p),c=sd==='C',n=dispQ(p.k);
- if(!c&&p.q>n){$('[data-x=err]',s.el).textContent=t('Você só tem {n} para vender.').replace('{n}',qtd(n));return;}
+ if(!c&&p.q>n){p.exc=p.q;pintaB(s);$('.pg',s.el).scrollTo({top:0,behavior:'smooth'});return;}
  p.sd=sd;const sg=c?-e:e;
- sheet(`<h3 style="margin-bottom:12px">${t(c?'Confirmar ordem de compra':'Confirmar ordem de venda')}</h3>${kv(t('Preço por ativo'),p.mkt?t('A mercado')+' · '+brl(ATIVOS[p.k].px):brl(p.px))}${kv(`${t('Quantidade')} ${p.k}`,p.q)}${kv(t('Validade'),t('Hoje'))}${kv(t('Valor estimado'),brl(e))}${kv(t('Saldo projetado'),brl(r2(S.conta+sg)))}<div class="ln" style="margin:8px 0"></div>${kv(t('Saldo projetado em até dois dias'),brl(r2(S.conta-reserva()+sg)))}<div style="display:flex;margin-top:16px">${bt('Confirmar','stConfirma')}</div>`);};
+ sheet(`<h3 style="margin-bottom:12px">${t(c?'Confirmar ordem de compra':'Confirmar ordem de venda')}</h3>${kv(t('Preço por ativo'),p.mkt?t('A mercado')+' · '+brl(ATIVOS[p.k].px):brl(p.px))}${kv(`${t('Quantidade')} ${p.k}`,p.q)}${kv(t('Validade'),t('Hoje'))}${kv(t('Valor estimado'),brl(e))}${kv(t('Saldo projetado'),brl(r2(S.conta+sg)))}<div class="ln" style="margin:8px 0"></div>${kv(t('Saldo projetado em até dois dias'),brl(r2(S.conta-reserva()+sg)))}${c&&acimaSaldo(p)?`<div class="cinf"><b>${INFO}${t('Compra acima do saldo disponível')}</b><p>${t('O valor faltante será cobrado e pode ser adicionado à sua conta em até 2 dias úteis')}</p></div>`:''}<div style="display:flex;margin-top:16px">${bt('Confirmar','stConfirma')}</div>`);};
 // A ordem a mercado (ou com preço já atingido) executa em alguns segundos; a limitada espera e reserva o valor
 A.stConfirma=(x,b)=>{const s=bs(),p=s.p;gira(b,1100,()=>{const o=nova(p.k,p.q,p.mkt?ATIVOS[p.k].px:p.px,p.sd,'open');if(p.mkt)o.mkt=1;S.st.unshift(o);closeSheet();push('feito',{o});guiaFeito('comprar',p.sd==='C');if(naHora(o))later(()=>concluiST(o),4000);});};
 const passoH=(i,g,a,b)=>`<div class="tl ${g?'g':''}"><span class="ic">${ic(i)}</span><span><span style="line-height:24px">${a}</span><br><span class="s14 mut">${b}</span></span></div>`;

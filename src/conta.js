@@ -2,6 +2,7 @@
    Regras:
    - patrimônio = saldo da conta + investimentos
    - disponível para negociar = saldo − ordens de compra em aberto
+   - compra acima do disponível é permitida: o saldo fica negativo até entrar dinheiro, e o disponível para em zero
    - compra executada debita o saldo e soma na carteira (preço médio ponderado); venda faz o inverso
    - resultado do Day Trade: o que está aberto oscila com o preço; ao fechar, entra no saldo
    - garantia livre = patrimônio − margem dos contratos em aberto */
