@@ -13,7 +13,7 @@ const mapVar=k=>ATIVOS[k]?.ch??MAPV[k];
 const mistura=(a,b,k)=>'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')+')';
 const mapCor=n=>n<0?mistura([64,15,15],[158,44,68],Math.min(1,-n/2.4)):mistura([2,49,29],[11,132,76],Math.min(1,n/3));
 const mapTx=n=>`<i class="tri ${n<0?'d':''}"></i>${fm(Math.abs(n))}%`;
-const mapH=()=>SETOR[S.mp].slice(1).map((r,i)=>{const L=r.split(' ');return `<div class="mpr ${i===2?'b':''}">${L.filter((x,j)=>j%2===0).map((k,j)=>{const n=mapVar(k);return `<button class="mpt" data-a="${ATIVOS[k]?'cota':'nd'}" data-v="${k}" style="flex-grow:${L[j*2+1]};background-color:${mapCor(n)}" ${i===2?`aria-label="${k} ${n<0?'-':''}${fm(Math.abs(n))}%"`:''}><b>${k}</b>${i===2?'':`<span>${mapTx(n)}</span>`}</button>`;}).join('')}</div>`;}).join('');
+const mapH=()=>SETOR[S.mp].slice(1).map((r,i)=>{const L=r.split(' ');return `<div class="mpr ${i===2?'b':''}">${L.filter((x,j)=>j%2===0).map((k,j)=>{const n=mapVar(k);return `<button class="mpt" data-a="${ATIVOS[k]?'cota':'nd'}" data-v="${k}" style="flex-grow:${L[j*2+1]};background-color:${mapCor(n)}" ${i===2?`aria-label="${k} ${n<0?'-':''}${fm(Math.abs(n))}%"`:''}><i class="cal"></i><b>${k}</b>${i===2?'':`<span>${mapTx(n)}</span>`}</button>`;}).join('')}</div>`;}).join('');
 const secao=(n,x='',sub='')=>`<div class="ttl xd"><span><h3>${t(n)}</h3>${sub?`<p class="s14 mut">${t(sub)}</p>`:''}</span>${x?'':`<button class="lk" data-a="nd" aria-label="${t('Mostrar mais')}: ${t(n)}">${t('Mostrar mais')}<span style="color:var(--pri)">${ic('setad')}</span></button>`}</div>`;
 // [bandeira, evento, hora, importância, variação]
 const AGENDA=[['br','Taxa de Inflação Anual (YOY)','09:00',2,1.45],['br','Taxa de Inflação Mensal (MOM)','09:00',2,-.12],['br','Balança Comercial de Bens prel.','15:00',2,-1.08],['us','Medidas de Pedidos de Subsídio de Desemprego de 4 Semanas','10:30',2,-.64],['us','Pedidos de Subsídio de Desemprego','10:30',2,-1.45],['us','Balança Comercial de Bens prel.','10:30',2,-.87]];
@@ -29,11 +29,28 @@ function explorarDT(){
  ${secao('Notícias em destaque')}<button class="nth" data-a="nd" style="background-image:url(${IMG.dt_hero})"><b>${t('Brent de volta aos US$ 100: Petróleo dispara 9% com ataque a navios-tanque e ameaças do Irã')}</b></button>
  ${NOTI.map(([f,h,n,i,k])=>`<article class="ntc"><button class="ntb" data-a="nd"><span class="grow"><span class="s12 mut">${f} • ${t(h)}</span><span class="ntt">${t(n)}</span></span><i style="background-image:url(${IMG[i]})"></i></button><button class="ntk abi" data-a="cota" data-v="${k}">${logo(k)}<span>${k}</span><b>${pct(ATIVOS[k].ch)}</b></button></article>`).join('')}
  ${secao('Aprenda mais na Clear')}<div class="sx bl">${AULAS.map(([i,a,b])=>`<button class="pic" data-a="nd" style="height:248px;background-image:url(${IMG[i]})"><span style="text-align:left"><b style="display:block">${t(a)}</b><span class="s12 lab" style="display:block;margin-top:8px">${t(b)}</span></span></button>`).join('')}</div>`;}
-A.mapa=k=>{const K_=Object.keys(SETOR),s=Math.sign(K_.indexOf(k)-K_.indexOf(S.mp));if(!s)return;S.mp=k;const e=raiz().el,c=$('.mpc',e),g=$('.mpg',e);$$('.chip',c).forEach(b=>{const o=b.dataset.v===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);});centra(c,$('.chip.on',c));g.innerHTML=mapH();
+A.mapa=k=>{const K_=Object.keys(SETOR),s=Math.sign(K_.indexOf(k)-K_.indexOf(S.mp));if(!s)return;S.mp=k;const e=raiz().el,c=$('.mpc',e),g=$('.mpg',e);$$('.chip',c).forEach(b=>{const o=b.dataset.v===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);});centra(c,$('.chip.on',c));g.innerHTML=mapH();proxC=performance.now()+700;
  $$('.mpt',g).forEach((x,i)=>an(x,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],240,{delay:i*16}));};
-// O mapa respira com o pregão: duas ações por vez, sem mexer nas que têm página própria
-function mapaVivo(){if(S.mode!=='dt'||S.tab!=='explorar'||stack.length>1)return;const L=$$('.mpt',raiz().el).filter(x=>!ATIVOS[x.dataset.v]);
- for(let i=0;i<2&&L.length;i++){const e=L.splice(Math.floor(Math.random()*L.length),1)[0],k=e.dataset.v,n=MAPV[k]=lim(r2(MAPV[k]+(Math.random()-.5)*.16),-3.4,3.6);e.style.backgroundColor=mapCor(n);const s=$('span',e);if(s)s.innerHTML=mapTx(n);else e.setAttribute('aria-label',`${k} ${n<0?'-':''}${fm(Math.abs(n))}%`);}}
+/* Mapa de calor ao vivo. Uma ação por vez recebe cotação nova, sorteada entre as que esperam há mais tempo, como negócios saindo no pregão:
+   - a variação cresceu: o bloco esquenta, com um brilho da própria cor que sobe da base e se apaga devagar
+   - a variação perdeu força: o bloco esfria, escurecendo de leve
+   - o número troca no sentido do preço e a cor de fundo caminha até o novo tom
+   São no máximo 4 blocos em movimento (um terço do mapa), só transform e opacity. Com movimento reduzido, só o valor muda. */
+const MAPB={...MAPV},visto={};let proxC=0;
+const umDe=L=>L[Math.floor(Math.random()*L.length)];
+function negocio(k){ // próximo preço: um passo pequeno, com leve volta para a abertura
+ const s=(a,b,f)=>Math.random()<.5+lim((b-a)/f,-.42,.42)?1:-1;
+ if(!ATIVOS[k]){const a=MAPV[k],n=r2(a+s(a,MAPB[k],.5)*(.02+Math.random()*.08));return MAPV[k]=n;}
+ const a=ATIVOS[k].px,b=BASE[k].px,p=r2(a+s(a,b,b*.006)*Math.max(.01,r2(a*(.0003+Math.random()*.0006))));poeCot(k,p);
+ S.st.filter(o=>o.s==='open'&&o.t===k&&!o.mkt&&naHora(o)).forEach(o=>later(()=>concluiST(o),0));return ATIVOS[k].ch;}
+function calor(n){
+ if(n<proxC||document.hidden||S.mode!=='dt'||S.tab!=='explorar'||stack.length>1||SH||A.mode.pend)return;const q=raiz().el,g=$('.mpg',q);if(!g||!visivel(g)){proxC=n+300;return;}
+ proxC=n+(RM?900:240+Math.random()*340);const L=$$('.mpt',g).filter(e=>n-(visto[e.dataset.v]||0)>1700);if(!L.length||$$('.cal.on',g).length>=4)return;
+ const vz=e=>visto[e.dataset.v]||0,e=umDe(L.sort((a,b)=>vz(a)-vz(b)).slice(0,3)),k=e.dataset.v,de=mapVar(k),sobe=negocio(k)>de,para=mapVar(k);visto[k]=n;e.style.backgroundColor=mapCor(para);
+ const v_=$('span',e);if(v_){v_.innerHTML=mapTx(para);an(v_,[{opacity:.2,transform:`translateY(${sobe?6:-6}px)`},{opacity:1,transform:'none'}],420);}else e.setAttribute('aria-label',`${k} ${para<0?'-':''}${fm(Math.abs(para))}%`);
+ $$(`.ntk[data-v=${k}] b`,q).forEach(b=>{b.innerHTML=pct(para);});
+ if(RM)return;const c=$('.cal',e),quente=Math.abs(para)>=Math.abs(de);c.className='cal on '+(quente?para<0?'r':'g':'f');
+ an(c,[{opacity:0,easing:'cubic-bezier(.2,0,0,1)'},{opacity:1,offset:.3,easing:'cubic-bezier(.45,.05,.55,.95)'},{opacity:0}],1500).onfinish=()=>c.classList.remove('on');}
 // Esqueleto com a forma de cada página do Explorar
 const esqX=dt=>(dt?[[16,16,158,24,8],[252,16,107,24,8],[16,56,64,24,8],[92,56,66,24,8],[170,56,78,24,8],[260,56,72,24,8],[16,96,343,259,16],[16,403,120,24,8],[16,467,343,196,24]]
  :[[36,32,56,56,16],[117,32,56,56,16],[203,32,56,56,16],[283,32,56,56,16],[16,160,190,24,8],[16,200,76,24,8],[104,200,76,24,8],[192,200,80,24,8],[16,240,164,225,24],[192,240,300,225,24],[16,505,180,24,8]]).map(r=>`<i style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;border-radius:${r[4]}px"></i>`).join('');

@@ -25,7 +25,7 @@ function mercado(n){
 // Um único relógio: gráfico a cada quadro quando a boleta está na tela; fora dela, o preço segue e o início do Day Trade acompanha
 function vida(n){
   requestAnimationFrame(vida);const s=stack.at(-1),tela=!!D&&s===D.s;if(!tela&&n-(vida.t||0)<90)return;vida.t=n;
-  const mu=mercado(n);if(tela)quadro(n,mu);else if(n>(vida.h||0)){vida.h=n+1000;homeVivo();mapaVivo();}
+  const mu=mercado(n);if(tela)quadro(n,mu);else{if(n>(vida.h||0)){vida.h=n+1000;homeVivo();}calor(n);}
   if(n>(vida.s||0)){if(vida.s)salva();vida.s=n+3000;}
 }
 let D=null;const FULL=()=>H-252,MID=()=>H-203,MIN=()=>H-132;
@@ -198,15 +198,15 @@ A.dtOrd=sd=>{padOff();const s=D.s.b;if(faltaGar(TK,sd==='C'?s.q:-s.q))return toa
  sheet(`<h3 style="margin-bottom:12px">${tw(c?'Confirmar compra de WDOF26':'Confirmar venda de WDOF26')} ${s.mkt?(LANG==='en'?'at market':'a mercado'):t('a')+' '+fm(s.px)}</h3>${kv(t('Quantidade'),`<span class="tag ${c?'g':'r'}">${s.q}${LANG==='en'?(c?'B':'S'):sd}</span>`)}${kv(t('Validade'),t(s.mkt?'Executa ou cancela':'Hoje'))}<div class="ln" style="margin:8px 0"></div>${kv(t('Garantia livre'),v(brl(garLivre())))}${chaveSkip()}<div style="display:flex;margin-top:12px">${bt('Confirmar','dtConf')}</div>`);};
 A.dtSkip=(x,b)=>{S.skip=!S.skip;b.setAttribute('aria-checked',S.skip);};
 A.dtConf=(x,b)=>gira(b,700,()=>closeSheet(envia));
-function envia(){if(!D)return;const s=D.s.b,k=TK,ct=!!s.tp,c=s.sd==='C',mk=s.mkt||(s.tp==='stop'?(c?s.px<=S.px:s.px>=S.px):(c?s.px>=S.px:s.px<=S.px)),o=nova(k,s.q,s.mkt?S.px:s.px,s.sd,'open');if(s.tp==='stop'&&!s.mkt)o.tp='stop';toast(tw('Ordem de WDOF26 enviada.'),{bottom:TB(),act:'irOrdens',ms:mk?6000:3600});
+function envia(){if(!D)return;const s=D.s.b,k=TK,ct=!!s.tp,c=s.sd==='C',mk=s.mkt||(s.tp==='stop'?(c?s.px<=S.px:s.px>=S.px):(c?s.px>=S.px:s.px<=S.px)),o=nova(k,s.q,s.mkt?S.px:s.px,s.sd,'open');if(s.tp==='stop'&&!s.mkt)o.tp='stop';toast(tw('Ordem de WDOF26 enviada.'),{bottom:TB(),act:'verOrdem',v:o.id,ms:mk?6000:3600});
  if(!mk){S.dt.unshift(o);pils(0,o.id);}
- else{S.dt.unshift({...o,s:'env'});const id=o.id;later(()=>{const r=S.dt.find(x=>x.id===id);r.s='exec';r.f=r.q;r.px=S.pxs[k];exec(k,c?r.q:-r.q,r.px);execDT(k,1);guiaFeito('ordem',1);},1300);}
+ else{S.dt.unshift({...o,s:'env',...(s.mkt?{mkt:1}:{env:s.px})});const id=o.id;later(()=>{const r=S.dt.find(x=>x.id===id);r.s='exec';r.f=r.q;r.px=S.pxs[k];exec(k,c?r.q:-r.q,r.px);execDT(k,id,1);guiaFeito('ordem',1);},1300);}
  s.mkt=true;s.tp=null;pintaD();if(ct)guiaFeito('chart',1);}
 ST.env=['b','Aberto'];
 // Depois de executar: atualiza a tela da vez, avisa e guarda
-function execDT(k,troca){salva();const m=t('Ordem de WDOF26 executada.').replace('WDOF26',k);if(D&&TK===k)pils(1);else atualizaRaiz();
- if(troca&&D&&stack.at(-1)===D.s&&!SH)toast(m,{bottom:TB(),act:'irOrdens',troca:1});else avisa(m,S.mode==='dt');}
-function executaLimites(){S.dt.forEach(o=>{if(o.s!=='open')return;const p=S.pxs[o.t];if((o.tp==='stop')!==(o.side==='C')?p<=o.px:p>=o.px){o.s='exec';o.f=o.q;exec(o.t,o.side==='C'?o.q:-o.q,o.px);later(()=>execDT(o.t),0);}});}
+function execDT(k,id,troca){salva();const m=t('Ordem de WDOF26 executada.').replace('WDOF26',k),s=stack.at(-1);if(D&&TK===k)pils(1);else atualizaRaiz();if(['ordemDet','dispo'].includes(s.n)&&!SH)atualiza(s);
+ if(troca&&D&&s===D.s&&!SH)toast(m,{bottom:TB(),act:'verOrdem',v:id,troca:1});else avisa(m,id);}
+function executaLimites(){S.dt.forEach(o=>{if(o.s!=='open')return;const p=S.pxs[o.t];if((o.tp==='stop')!==(o.side==='C')?p<=o.px:p>=o.px){o.s='exec';o.f=o.q;exec(o.t,o.side==='C'?o.q:-o.q,o.px);later(()=>execDT(o.t,o.id),0);}});}
 const confirma=(tt,rs,a)=>sheet(`<h3>${tw(tt)}</h3><p class="s14 mut" style="margin:4px 0 12px">${t('Essa ação não poderá ser desfeita.')}</p>${rs}<div style="display:flex;margin-top:16px">${bt('Confirmar',a)}</div>`);
 const aviso=m=>toast(tw(m),{bottom:TB()});
 A.dtZerar=()=>{padOff();const p=S.pos[TK];if(!p.q)return aviso('Você não tem posição aberta em WDOF26.');confirma('Zerar posição de WDOF26?',kv(t('Posição'),`<span class="tag ${p.q<0?'r':'g'}">${contr(p.q)}</span>`)+kv(t('Resultado'),sinal(posOpen(TK))),'dtZConf');};

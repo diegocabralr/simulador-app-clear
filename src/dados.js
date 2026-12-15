@@ -22,6 +22,10 @@ const ATIVOS={
  DIVO11:{n:'It Now IDIV',px:92.15,ch:.31,etf:1},NDIV11:{n:'Nu Dividendos',px:11.42,ch:.18,etf:1},NASD11:{n:'Trend Nasdaq 100',px:15.80,ch:-.42,etf:1},TECK11:{n:'It Now NYSE FANG+',px:98.30,ch:.66,etf:1},
  ACWI11:{n:'MSCI ACWI',px:13.05,ch:.12,etf:1},BIEI39:{n:'ICE US Treasury',px:48.70,ch:-.08,etf:1},BSHV39:{n:'ICE Short US Treasury',px:55.20,ch:.02,etf:1},MXRF11:{n:'Maxi Renda',px:9.85,ch:.10},
 };
+// Cotação de abertura. As ações do mapa de calor oscilam em torno dela, e o preço novo vale no app inteiro
+const BASE=Object.fromEntries(Object.entries(ATIVOS).map(([k,a])=>[k,{px:a.px,ch:a.ch}]));
+function poeCot(k,px){const b=BASE[k],a=ATIVOS[k];a.px=S.cot[k]=px;a.ch=px===b.px?b.ch:r2((px/b.px*(1+b.ch/100)-1)*100);}
+const zeraCot=()=>{for(const k in BASE)Object.assign(ATIVOS[k],BASE[k]);};
 // Carteira inicial: [quantidade, preço médio, referência do dia]. Com os R$ 75,00 de estruturados e proventos soma R$ 2.500,00;
 // com o saldo de R$ 3.000,00, o patrimônio abre nos R$ 5.500,00 do Figma.
 const CUST0={VALE3:[13,23.57],ITUB4:[29,12.2,12.2],KNRI11:[10,30.07],HGLH11:[10,32.98],BOVA11:[10,34.92],TD38:[476.17/30,29.5],TP25:[100.1/30,29.7],BTC:[.0004,330000],ETH:[.0025,11800]};
@@ -29,7 +33,7 @@ const cust0=()=>Object.fromEntries(Object.entries(CUST0).map(([k,[q,avg,ref]])=>
 const bol0=()=>({st:{k:'VALE3',tabs:['VALE3']},dt:{k:'WDOF26',tabs:['WDOF26']}});
 const LISTAS={fav:['BBSE3','VALE3','ITUB4','OIBR3','VIVA3'],up:['BBAS3','BOVA11','HGLH11','VALE3','BBSE3'],down:['OIBR3','VIVA3','ITUB4','KNRI11']};
 
-const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,pts:false,bk:false,est:{},mp:'petro',bol:bol0(),
+const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,pts:false,bk:false,est:{},mp:'petro',cot:{},bol:bol0(),
  conta:3000,aporte:5441.77,cust:cust0(),ovis:{st:'lista',dt:'lista'},cols:{st:null,dt:null},lista:'fav',erros:false,err:{},
  rf:[{id:'r1',n:'CDB Banco Inter - MAI/2027',q:12,val:100,s:'open',h:'17:59:32',taxa:'106% do CDI',venc:'15/05/2027',data:'18/10/2024'},{id:'r2',n:'CDB Banco Sofisa - NOV/2026',q:10,val:100,s:'exec',h:'17:59:32',taxa:'104% do CDI',venc:'16/11/2026',data:'25/04/2025'}],
  st:[{id:1,t:'BBAS3',q:10,f:0,px:27,s:'open',side:'C'},{id:2,t:'OIBR3',q:100,f:0,px:2.3,s:'canc',side:'C'},{id:3,t:'ITUB4',q:29,f:29,px:12.2,s:'exec',side:'C'}],
@@ -39,7 +43,7 @@ const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,
 let TK='WDOF26';
 // f é o fechamento anterior; marg, a margem por contrato; mul, o valor em reais de cada ponto
 const TKS={WDOF26:{px0:540587.29,pp:62.5,of:2.29,mul:.02,marg:150,seed:7,f:540101,ohlc:['539.587','546.192','528.583','540.101']},WINZ26:{px0:132700,pp:5,of:0,mul:.2,marg:100,seed:19,f:132422,ohlc:['132.455','133.120','131.980','132.422']}};
-const novoEstado=()=>{const s=estado0();Object.defineProperty(s,'px',{get:()=>s.pxs[TK],set:x=>{s.pxs[TK]=x;}});return s;};
+const novoEstado=()=>{zeraCot();const s=estado0();Object.defineProperty(s,'px',{get:()=>s.pxs[TK],set:x=>{s.pxs[TK]=x;}});return s;};
 let S=novoEstado(), LANG='pt', OID=10;
 
 const EN={'Aberta':'Open','Preço atual':'Current price','Tipo de ordem':'Order type','Quantidade enviada':'Quantity sent','Quantidade executada':'Quantity filled','Preço enviado':'Price sent','Preço médio executado':'Average fill price','Módulo':'Module','Ir para negociação':'Go to trading','Editar ordem':'Edit order','Sim, quero cancelar':'Yes, cancel it','Mini Dólar':'Mini Dollar','Mini Índice':'Mini Index','Detalhes da ordem':'Order details',

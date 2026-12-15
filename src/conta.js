@@ -48,8 +48,8 @@ function execST(o){
 // Ordem do Swing Trade executada com o app aberto: atualiza a tela da vez e avisa
 function concluiST(o){
   if(o.s!=='open'||!execST(o))return;salva();const s=stack.at(-1);
-  if(s.n==='raiz')atualizaRaiz();else if(s.n==='boleta'){if(PAD)pintaB(s);else atualiza(s);}else if(!PAD&&['ativo','meusAtivos','ordemDet'].includes(s.n))atualiza(s);
-  avisa(t('Ordem de WDOF26 executada.').replace('WDOF26',o.t),S.mode==='st'&&s.n!=='feito');
+  if(s.n==='raiz')atualizaRaiz();else if(s.n==='boleta'){if(PAD)pintaB(s);else atualiza(s);}else if(!PAD&&['ativo','meusAtivos','ordemDet','dispo'].includes(s.n))atualiza(s);
+  avisa(t('Ordem de WDOF26 executada.').replace('WDOF26',o.t),s.n!=='feito'&&o.id);
 }
 // Fecha f contratos com sinal (positivo fecha comprado) no preço px e leva o resultado para o saldo
 const realiza=(k,f,px)=>{const p=S.pos[k],g=r2((px-p.avg)*f*TKS[k].mul);p.real=r2(p.real+g);S.conta=r2(S.conta+g);};
@@ -66,9 +66,10 @@ function pendentes(){
 }
 const digitando=()=>!!PAD||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
 function atualizaRaiz(){if(stack.length===1&&!digitando()&&!A.mode.pend)raiz().up();}
-function avisa(msg,act){
-  if(SH||PAD)return;const s=stack.at(-1),f=$('.ft',s.el);
-  toast(msg,{bottom:s.n==='dtk'?(D?TB():112):s.n==='raiz'?112:f?f.offsetHeight+12:24,act:act?'irOrdens':''});
+// id: ordem que o botão "Ver" abre; some quando os detalhes dela já estão na tela
+function avisa(msg,id){
+  if(SH||PAD)return;const s=stack.at(-1),f=$('.ft',s.el);if(s.n==='ordemDet'&&s.p.id==id)id=null;
+  toast(msg,{bottom:s.n==='dtk'?(D?TB():112):s.n==='raiz'?112:f?f.offsetHeight+12:24,act:id?'verOrdem':'',v:id});
 }
 
 /* ---------- Guardar entre visitas ---------- */
@@ -90,7 +91,7 @@ function carrega(){
     if(!bom)return false;
     for(const k in b)if(k in e)b[k]=e[k]; // só as chaves que esta versão conhece
     S=b;S.tab='inicio';S.oq='';OID=x.OID;[...S.st,...S.dt].forEach(o=>{o.novo=0;});
-    CS={};SIM={};for(const k in TKS){CS[k]=x.cs[k].map(([o,c,h,l,v])=>({o,c,h,l,v}));CS[k].n=x.nv?.[k]||0;SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);}for(const k in S.est)if(!ESTD[k])delete S.est[k];if(!SETOR[S.mp])S.mp='petro';
+    CS={};SIM={};for(const k in TKS){CS[k]=x.cs[k].map(([o,c,h,l,v])=>({o,c,h,l,v}));CS[k].n=x.nv?.[k]||0;SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);}for(const k in S.est)if(!ESTD[k])delete S.est[k];if(!SETOR[S.mp])S.mp='petro';for(const [k,p] of Object.entries(S.cot)){if(BASE[k]?.px&&num(p)&&Math.abs(p/BASE[k].px-1)<.02)poeCot(k,p);else delete S.cot[k];}
     TK='WDOF26';aplica();C=CS[TK];(x.ok||[]).forEach(i=>feitos.add(i));document.body.classList.toggle('hot',!!x.hot);
     return true;
   }catch{return false;}

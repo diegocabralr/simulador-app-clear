@@ -47,6 +47,10 @@ A.irOrdens=()=>{fechaToast();if(S.mode==='dt'&&stack.some(s=>s.n==='boleta')){S.
 A.nd=()=>dica();A.back=()=>pop();A.casa=()=>pop(stack.length-1);A.closeSheet=()=>closeSheet();A.fechaToast=()=>fechaToast();A.tec=c=>tecla(c);A.padOff=()=>padOff();
 A.olho=()=>{S.hide=!S.hide;const s=raiz(),b=$('[data-a=olho]',s.el);b.innerHTML=ic(S.hide?'eyeoff':'eye');b.setAttribute('aria-pressed',S.hide);s.up();};
 
+// Cabeçalho de seção (componente Section Heading do Figma, 35:132810 e 590:495601): título Regular 16/24 em #C2C2D4,
+// 32 px depois da seção anterior e 16 px antes do conteúdo; o link só existe em Serviços. O Explorar tem o seu próprio.
+const cabS=(n,link)=>`<div class="sech"><h3>${t(n)}</h3>${link?`<button class="lk" data-a="nd" aria-label="${t('Mostrar mais')}: ${t(n)}">${t('Mostrar mais')}<span>${ic('setad')}</span></button>`:''}</div>`;
+
 /* ---------- Início Swing Trade ---------- */
 const linha=(k,a='ativo')=>{const x=ATIVOS[k],d=resDia(k);return `<button class="li row" data-a="${a}" data-v="${k}">${logo(k)}<span class="grow"><b class="ell">${nome(k)}</b><span class="s12 mut">${t('Qtd')} ${qtd(tem(k))}</span></span><span class="r"><b>${v(brl(valorDe(k)))}</b><span class="s12">${negociavel(k)?`<span class="${d.n<0?'dn':'up'}"><i class="tri"></i>${v('R$ '+fm(Math.abs(d.n)))} (${fm(Math.abs(d.p))}%)</span>`:pct(x.ch)}</span></span></button>`;};
 // Carteira por Produto e Classe (Figma 590:495602 / 590:495601): rosca fina de 64 px com espaço entre as fatias e lista com bolinha de cor
@@ -77,11 +81,11 @@ const inicioST=()=>{const r=rent(),cdi=Math.round(r.p/1.07*198);return `<div cla
  <span class="m s12">${['Set/24','Dez/24','Mar/25','Jun/25','Set/25'].map(x=>`<span>${t(x)}</span>`).join('')}</span></div>
  <button class="crd" data-a="nd"><span class="logo">${ic('transf')}</span><span class="grow"><span class="s12 mut" style="display:block">${t('Saldo Conta Investimento')}</span>${v(brl(S.conta))}</span>${seta}</button>
  <button class="kv row" data-a="nd" style="width:100%;height:48px;font-size:14px"><span class="lab">${t('Garantia livre')}</span><span style="display:flex;gap:8px;align-items:center"><b>${v(brl(garLivre()))}</b>${seta}</span></button><div class="ln"></div>
- <div class="kv" style="height:48px;font-size:14px"><span class="lab">${t('Disponível para negociar')}</span><b>${v(brl(disp()))}</b></div>${cardAbertas()}
- <h3 style="margin:16px 0">${t('Minha Carteira')}</h3><div class="chips" style="margin-bottom:${S.cart==='ativos'?12:24}px">${[['produtos','Produto'],['classe','Classe'],['ativos','Ativos']].map(([k,l])=>`<button class="chip ${S.cart===k?'on':''}" data-a="cart" data-v="${k}">${t(l)}</button>`).join('')}</div>
- ${carteira()}${S.cart==='ativos'?mais('todos',S.todos?'Exibir menos':'Exibir todos'):'<div style="height:40px"></div>'}
- <h3 style="margin-bottom:16px">${t('Para você')}</h3>${banner()}
- <div class="ttl"><h3>${t('Serviços')}</h3></div>${serv([['shield24','Alocar garantias'],['monitor','Plataformas'],['file','Notas de corretagem'],['cal','Custódia Remunerada'],['rlp','RLP'],['bar-chart-up-ver','Ativos em Subscrição']])}`;};
+ <button class="kv row" data-a="dispo" style="width:100%;height:48px;font-size:14px"><span class="lab">${t('Disponível para negociar')}</span><span style="display:flex;gap:8px;align-items:center"><b>${v(brl(disp()))}</b>${seta}</span></button>${cardAbertas()}
+ ${cabS('Minha Carteira')}<div class="chips" style="margin-bottom:${S.cart==='ativos'?12:24}px">${[['produtos','Produto'],['classe','Classe'],['ativos','Ativos']].map(([k,l])=>`<button class="chip ${S.cart===k?'on':''}" data-a="cart" data-v="${k}">${t(l)}</button>`).join('')}</div>
+ ${carteira()}${S.cart==='ativos'?mais('todos',S.todos?'Exibir menos':'Exibir todos'):''}
+ ${cabS('Para você')}${banner()}
+ ${cabS('Serviços',1)}${serv([['shield24','Alocar garantias'],['monitor','Plataformas'],['file','Notas de corretagem'],['cal','Custódia Remunerada'],['rlp','RLP'],['bar-chart-up-ver','Ativos em Subscrição']])}`;};
 A.cart=k=>{S.cart=k;raiz().up();};A.todos=()=>{S.todos=!S.todos;raiz().up();};
 
 /* ---------- Início Day Trade ---------- */
@@ -96,9 +100,9 @@ const inicioDT=()=>{const p=S.pos,ab=abertoDT();let L;
  <div class="bar" style="margin:12px 0 24px"><i style="transform:scaleX(${lim(garLivre()/patr(),0,1).toFixed(3)});transition:transform .8s var(--out)"></i></div>
  <div class="wrap ${ab?'':'x'}" style="margin-bottom:24px"><div><div class="btns">${bt('Negociar','dtNeg','p sm')}${bt('Zerar posições','zerar','s sm')}</div></div></div>
  <button class="crd" data-a="nd"><span class="logo">${ic('transf')}</span><span class="grow"><span class="s12 mut" style="display:block">${t('Saldo Conta Investimento')}</span>${v(brl(S.conta))}</span>${seta}</button>
- <h3 style="margin:40px 0 16px">${t('Minha posição')}</h3><div class="chips" style="margin-bottom:12px">${[['dia','Resultado do dia'],['aberto','Resultado aberto']].map(([k,l])=>`<button class="chip ${S.dtTab===k?'on':''}" data-a="dtTab" data-v="${k}">${t(l)}</button>`).join('')}</div>${L}
- <h3 style="margin:32px 0 16px">${t('Clube Trader')}</h3><button class="crd" data-a="nd" style="display:block"><span style="display:flex;align-items:center"><span class="grow"><span class="s12 mut" style="display:block">${t('Próximo benefício para liberar')}</span>${t('Contratos operados no mês')}</span>${seta}</span><span class="bar" style="display:block;margin:12px 0 8px"><i style="transform:scaleX(.3)"></i></span><span class="kv s12"><b class="s12">1/3</b><span class="mut">${t('Plataforma Trader')}</span></span></button>
- <div class="ttl"><h3>${t('Serviços')}</h3></div>${serv([['monitor','Plataformas'],['file','Notas de corretagem'],['whats','AIA - Tips no WhatsApp'],['rlp','RLP']])}`;};
+ ${cabS('Minha posição')}<div class="chips" style="margin-bottom:12px">${[['dia','Resultado do dia'],['aberto','Resultado aberto']].map(([k,l])=>`<button class="chip ${S.dtTab===k?'on':''}" data-a="dtTab" data-v="${k}">${t(l)}</button>`).join('')}</div>${L}
+ ${cabS('Clube Trader')}<button class="crd" data-a="nd" style="display:block"><span style="display:flex;align-items:center"><span class="grow"><span class="s12 mut" style="display:block">${t('Próximo benefício para liberar')}</span>${t('Contratos operados no mês')}</span>${seta}</span><span class="bar" style="display:block;margin:12px 0 8px"><i style="transform:scaleX(.3)"></i></span><span class="kv s12"><b class="s12">1/3</b><span class="mut">${t('Plataforma Trader')}</span></span></button>
+ ${cabS('Serviços',1)}${serv([['monitor','Plataformas'],['file','Notas de corretagem'],['whats','AIA - Tips no WhatsApp'],['rlp','RLP']])}`;};
 A.dtTab=k=>{S.dtTab=k;raiz().up();};A.dtNeg=()=>push('dtk',{k:S.bol.dt.k,tabs:[...S.bol.dt.tabs]},'y');
 // Resultado ao vivo no início do Day Trade: total e posições acompanham o preço, uma vez por segundo
 let quieto=0;const calma=ms=>{quieto=Math.max(quieto,performance.now()+ms);};
@@ -140,8 +144,10 @@ const kv=(a,b)=>`<div class="kv"><span class="lab">${a}</span><b>${b}</b></div>`
 const NOMEW={WDOF26:'Mini Dólar',WINZ26:'Mini Índice'};
 const dataEN=h=>LANG==='en'?'April 25, 2025'+(h?', '+h:''):(h?'Dia ':'')+'25 de abril de 2025'+(h?', '+h:'');
 A.ordem=id=>push('ordemDet',{id});
+// Botão "Ver" do aviso de ordem enviada ou executada
+A.verOrdem=id=>{fechaToast();if(!odO(id))return;const go=()=>{const s=stack.at(-1);if(s.n==='ordemDet'){s.p.id=id;atualiza(s);}else push('ordemDet',{id});};SH?closeSheet(go):go();};
 V.ordemDet=p=>{const o=[...S.st,...S.dt].find(x=>x.id==p.id),dt=/^W/.test(o.t),ab=o.s==='open',ex=o.s==='exec';
- const st={open:['#9CB2FF','rgba(156,178,255,.12)','Aberta'],exec:['#3EEA9B','rgba(62,234,155,.12)','Executada'],canc:['#F28080','rgba(242,128,128,.12)','Cancelada']}[o.s];
+ const st={open:['#9CB2FF','rgba(156,178,255,.12)','Aberta'],env:['#9CB2FF','rgba(156,178,255,.12)','Aberta'],exec:['#3EEA9B','rgba(62,234,155,.12)','Executada'],canc:['#F28080','rgba(242,128,128,.12)','Cancelada']}[o.s];
  const atual=dt?S.pxs[o.t]:ATIVOS[o.t].px,ch=dt?varDT(o.t):ATIVOS[o.t].ch;
  const lin=(a,b)=>`<div class="odr"><span>${t(a)}</span><b>${b}</b></div>`;
  return `<div class="sy od"><div class="bn"></div><span class="big odl">${logo(o.t)}</span>
@@ -155,7 +161,9 @@ V.ordemDet=p=>{const o=[...S.st,...S.dt].find(x=>x.id==p.id),dt=/^W/.test(o.t),a
  <div class="top odh">${icb('close','back','Fechar','k')}<b>${t('Detalhes da ordem')}</b></div>
  ${ab?`<div class="ft col">${bt('Cancelar ordem','odCanc','s',String(o.id))}${bt('Editar ordem','odNeg','p',String(o.id))}</div>`:''}`;};
 const odO=id=>[...S.st,...S.dt].find(x=>x.id==id);
-A.odNeg=id=>{const o=odO(id);/^W/.test(o.t)?push('dtk',{k:o.t},'y'):push('boleta',{k:o.t});};
+// Vindo do aviso, a boleta já está logo abaixo: volta para ela em vez de empilhar outra
+A.odNeg=id=>{const o=odO(id),k=o.t,dt=/^W/.test(k),b=stack.at(-2);if(b?.n!==(dt?'dtk':'boleta'))return dt?push('dtk',{k},'y'):push('boleta',{k});
+ if(b.p.k!==k){const tabs=b.p.tabs?(b.p.tabs.includes(k)?b.p.tabs:[...b.p.tabs,k]):[b.p.k,k];if(dt){D?.para?.();D=null;b.p={k,tabs};delete b.b;}else b.p={k,tabs,tab:b.p.tab};}pop();};
 A.odCanc=id=>{const o=odO(id);sheet(`<h3>${t('Deseja cancelar sua ordem de WDOF26?').replace('WDOF26',o.t)}</h3><p class="s14 mut" style="margin:4px 0 16px">${t('Essa ação não poderá ser desfeita.')}</p><div style="display:flex">${bt('Sim, quero cancelar','odCConf','p',String(id))}</div>`);};
 A.odCConf=(id,b)=>gira(b,900,()=>{const o=odO(id);if(o.s==='open')o.s='canc';closeSheet(()=>{const s=stack.at(-1);if(s.n==='ordemDet')atualiza(s);toast(t('Ordem de WDOF26 cancelada.').replace('WDOF26',o.t),{bottom:24});});});
 A.cancOrd=(id,b)=>gira(b,900,()=>{[...S.st,...S.dt].find(x=>x.id==id).s='canc';closeSheet(()=>{raiz().up();toast(t('Ordem cancelada.'),{bottom:112});});});
@@ -223,10 +231,22 @@ V.cota=p=>{const a=ATIVOS[p.k],px=preco(p.k),up=a.ch>=0,f=m=>brl(px*m),mi=' '+t(
  <button class="kv acd" data-a="cotaRes" aria-expanded="${ab}"><span class="lab">${t('Resumo')}</span>${ic('chevd','',24)}</button><div class="acc" ${ab?'':'hidden'}>${[['Fechamento Anterior',f(1-a.ch/100)],['Abertura',f(.996)],['Máxima do dia',f(1.012)],['Mínima do dia',f(.991)],['Quantidade negociada',fm(7.3,1)+mi],['Volume',fm(88.1,1)+mi],['Volume Médio',fm(271.4,1)+mi]].map(z=>lin(...z)).join('')}</div>
  <div class="ln" style="margin:16px -16px 32px"></div><div class="lab" style="line-height:24px;margin-bottom:16px">${t('Análises')}</div>
  <div class="sx bl anl">${ANALISES.map(z=>`<button class="ana" data-a="nd"><i><u style="background-image:url(${IMG[z[0]]})"></u></i><span class="s12">${t(z[1])}</span><b>${t(z[2])}</b><span class="s14">${t(z[3])}</span></button>`).join('')}</div><div class="pts" aria-hidden="true">${ANALISES.map((z,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div></div></div><div class="ft">${bt('Negociar','negociar','p',p.k)}</div>`;};
-// O card em foco fica 22 px acima dos vizinhos; a altura acompanha a rolagem
+// Os cards ficam alinhados e do mesmo tamanho; só os pontos acompanham a rolagem
 M.cota=s=>{const c=$('.anl',s.el),L=$$('.ana',c),d=$$('.pts i',s.el),f=()=>{const m=c.scrollWidth-c.clientWidth,x=c.scrollLeft,n=L.length-1,q=m<=0?0:x<=302*(n-1)?x/302:n-1+(x-302*(n-1))/(m-302*(n-1));
- L.forEach((e,j)=>{e.style.transform=`translateY(${(22*Math.min(1,Math.abs(j-q))).toFixed(2)}px)`;});const i=Math.round(Math.max(0,Math.min(n,q)));d.forEach((e,j)=>e.classList.toggle('on',i===j));};c.onscroll=f;f();assenta(c);};
+ const i=Math.round(Math.max(0,Math.min(n,q)));d.forEach((e,j)=>e.classList.toggle('on',i===j));};c.onscroll=f;f();assenta(c);};
 A.cotaRes=(x,b)=>{const s=stack.at(-1),e=b.nextElementSibling,ab=e.hidden;s.p.res0=!ab;b.setAttribute('aria-expanded',ab);e.getAnimations().forEach(q=>q.cancel());e.hidden=false;const h=e.scrollHeight+'px',K_=[{height:'0px',opacity:0},{height:h,opacity:1}];an(e,ab?K_:K_.reverse(),280).onfinish=()=>{e.hidden=!ab;};};
+
+/* ---------- Disponível para negociar (Figma 649:507721) ---------- */
+// De onde sai o saldo projetado. As linhas somam o total, que é o mesmo "Disponível para negociar" do Início e da boleta.
+// D+1 e D+2 ficam em zero porque aqui a compra e a venda executadas entram na conta na hora; o Day Trade aberto só entra ao encerrar.
+const dispL=()=>[['Saldo Conta Investimento',S.conta],['D+1 • '+t('28/04'),0],['D+2 • '+t('29/04'),0],['Resultado total em Day Trade',0],['Compras em aberto',-reserva()]];
+V.dispo=()=>{const L=dispL(),tot=v(brl(r2(L.reduce((a,x)=>a+x[1],0)))),sn=n=>(n>0?'+':'')+brl(n||0);
+ return `<div class="top">${icb('close','back','Fechar')}</div><div class="pg sy"><div style="padding:24px 16px 48px"><div class="lab" style="line-height:24px">${t('Saldo Projetado')}</div><div class="val" style="margin-bottom:24px">${tot}</div>
+ <ol class="etp">${L.map(([l,n],i)=>`<li><span class="logo">${ic(i?'plus':'visto')}</span><span class="grow">${/^D\+/.test(l)?l:t(l)}</span><b>${v(i?sn(n):brl(n))}</b></li>`).join('')}</ol>
+ <div class="ln" style="margin:20px 0 16px"></div><div class="kv s14" style="height:24px"><span class="lab">${t('Saldo Projetado')}</span><b>${tot}</b></div>
+ <button class="lk lkb" data-a="dispAjuda">${t('Entenda essas informações')}<span>${ic('setad')}</span></button></div></div>`;};
+A.dispo=()=>push('dispo',{});
+A.dispAjuda=()=>sheet(`<h3 class="shh">${t('Entenda essas informações')}</h3><dl class="ent">${[['Saldo Conta Investimento','O dinheiro que já está na sua conta, com as compras, as vendas e o Day Trade que você já encerrou.'],['D+1 e D+2','O que entra ou sai da conta nos próximos dois dias úteis.'],['Resultado total em Day Trade','Posições abertas ainda não contam. Quando você encerra, o resultado vai direto para o saldo da conta.'],['Compras em aberto','O valor reservado para ordens de compra que ainda não foram executadas.']].map(([a,b])=>`<dt>${t(a)}</dt><dd>${t(b)}</dd>`).join('')}</dl><div style="display:flex">${bt('Fechar','closeSheet')}</div>`);
 
 /* ---------- Boleta Swing Trade ---------- */
 // Abas: ativo atual em pílula branca, os outros em círculo com o logo, depois o "+"

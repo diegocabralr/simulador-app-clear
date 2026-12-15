@@ -338,7 +338,7 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .bn.er{background:#3D0F1F}
 .ass{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding-top:8px}
 .cad{width:24px;height:24px;margin-bottom:16px;color:#fff}
-.pin{display:flex;align-items:center;gap:16px;margin:28px 0 24px}.pts{display:flex;gap:12px}.pts i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);transition:background .15s,border-color .15s}.pts i.on{background:#fff;border-color:#fff}
+.pin{display:flex;align-items:center;gap:16px;margin:28px 0 24px}.pin .pts{display:flex;gap:12px;margin:0}.pin .pts i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);transition:background .15s,border-color .15s}.pin .pts i.on{background:#fff;border-color:#fff}
 .pin.ld .pts i{animation:pul .8s ease-in-out infinite}.pin.ld .pts i:nth-child(2n){animation-delay:.2s}
 @keyframes pul{50%{opacity:.3}}
 .vr{width:32px;height:32px;display:grid;place-items:center;color:#01B8FE}
@@ -432,8 +432,8 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .gdes{stroke-dasharray:1;animation:gdes .9s var(--out) backwards}@keyframes gdes{from{stroke-dashoffset:1}}
 .acd{width:100%;height:24px;font-size:16px}.acd svg{color:var(--lab);transition:transform .28s var(--out)}.acd[aria-expanded=true] svg{transform:rotate(180deg)}
 .acc{overflow:hidden}.acc[hidden]{display:none}
-.ana{flex:none;width:290px;border-radius:24px;overflow:hidden;background:var(--card);text-align:left;padding:108px 16px 16px;height:220px;position:relative;display:block;color:#9F9EBB;will-change:transform;scroll-snap-align:start}.anl{padding-bottom:44px;scroll-snap-type:x mandatory;scroll-padding:0 16px}
-.ana i{position:absolute;left:0;top:0;width:290px;height:88px;border-radius:0 0 16px 16px;overflow:hidden}.ana u{display:block;height:132px;background:center/cover no-repeat}
+.ana{flex:none;width:290px;border-radius:24px;overflow:hidden;background:var(--card);text-align:left;padding:108px 16px 16px;height:220px;position:relative;display:block;color:#9F9EBB;scroll-snap-align:start}.anl{scroll-snap-type:x mandatory;scroll-padding:0 16px}
+.ana i{position:absolute;left:0;top:0;width:290px;height:88px;border-radius:0 0 16px 16px;overflow:hidden}.ana u{display:block;height:132px;background:center/calc(100% + 10px) auto no-repeat}
 .ana span{display:block}.ana .s12{font-weight:500;line-height:16px}.ana b{display:block;line-height:24px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ana .s14{margin-top:8px;line-height:24px;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pts{display:flex;justify-content:center;gap:8px;margin-top:16px}.pts i{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.24);transition:width .22s var(--out),background-color .22s}.pts i.on{width:12px;background:#fff}
@@ -466,10 +466,24 @@ button.inl{height:28px}button.inl svg{color:var(--pri)}[data-x=pxi] .i{color:var
 /* Explorar do Day Trade (Figma 641:507105) */
 .ttl.xd{margin:48px 0 24px;align-items:flex-start}div>.ttl.xd:only-child{margin:0}
 .mpc .chip{font-size:12px}.mpg{margin-top:16px;height:259px;padding:16px;border-radius:16px;background:var(--card);display:grid;grid-template-rows:91px 91px 37px;gap:4px}
-.mpr{display:flex;gap:4px;min-width:0}.mpt{flex:1 1 0;min-width:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:24px;color:#fff;overflow:hidden;white-space:nowrap;transition:background-color .6s,transform .2s var(--out)}.mpt.press{transform:scale(.96)}.mpt span{font-weight:500}.mpt .tri{border-width:4px;border-bottom-width:7px;margin-right:4px}.mpt .tri.d{border-bottom-width:0;border-top-width:7px}
+.mpr{display:flex;gap:4px;min-width:0}.mpt{flex:1 1 0;min-width:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:24px;color:#fff;overflow:hidden;white-space:nowrap;position:relative;transition:background-color 1s cubic-bezier(.45,.05,.55,.95),transform .2s var(--out)}.mpt b,.mpt span{position:relative}.mpt.press{transform:scale(.96)}.mpt span{font-weight:500}.mpt .tri{border-width:4px;border-bottom-width:7px;margin-right:4px}.mpt .tri.d{border-bottom-width:0;border-top-width:7px}
 .viv{position:relative;height:196px;margin-top:-8px;border-radius:24px;overflow:hidden;background:var(--card) 40% 0/112% auto}.viv::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(rgba(22,20,91,0),rgba(22,20,91,.92) 86%)}.viv .tg2{left:16px;right:auto;z-index:1}.viv button{position:absolute;z-index:1;left:16px;bottom:16px;width:48px;height:48px;display:grid;place-items:center}.viv button+button{left:auto;right:16px}
 .agd button{display:flex;align-items:center;gap:12px;width:100%;height:44px;text-align:left;font-size:14px;line-height:24px}.agd button+button{margin-top:16px}.agd .logo{width:40px;height:40px}.agd b{display:block;white-space:nowrap;line-height:20px}.agd .grow{min-width:0}.agh{display:flex;align-items:center}.agh>i{width:1px;height:16px;background:rgba(255,255,255,.24);margin:0 12px}.est{display:flex;gap:4px}.est u{color:var(--mut)}.est u.on{color:#F7C028}.est svg{width:12px;height:12px}
 .nth{display:flex;align-items:flex-end;width:100%;height:208px;margin-top:-8px;padding:16px;border-radius:24px;background:var(--card) center/cover;position:relative;overflow:hidden;text-align:left}.nth::before{content:'';position:absolute;inset:25% 0 0;background:linear-gradient(rgba(22,20,91,0),rgba(22,20,91,.88) 62%,var(--card))}.nth b{position:relative;line-height:24px}
 .nth.press,.ntb.press,.agd button.press{transform:scale(.985)}
 .ntc{padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12)}.ntc:last-of-type{border:0}.nth+.ntc{margin-top:12px}.ntb{display:flex;align-items:center;gap:16px;width:100%;height:75px;text-align:left}.ntb .s12,.ntt{display:block}.ntb .s12{font-weight:500}.ntt{line-height:24px;max-height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntb i{flex:none;width:96px;height:75px;border-radius:16px;background:center/cover}
 .ntk{display:inline-flex;align-items:center;gap:8px;height:40px;margin-top:8px;padding:0 16px 0 8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px;line-height:16px;color:var(--lab)}.ntk b{margin-left:4px}.ntk.press{transform:scale(.96)}
+/* Brilho de cada negócio: luz na base do bloco, abaixo do número para manter o contraste, e um contorno fino. Por cima de tudo, uma mancha de calor que passeia devagar pelo mapa */
+.cal{position:absolute;inset:0;border-radius:inherit;opacity:0;overflow:hidden;pointer-events:none}.cal.on{will-change:opacity}.cal::before{content:'';position:absolute;inset:0}.cal.on::before{animation:calsobe .5s cubic-bezier(.2,0,0,1)}@keyframes calsobe{from{transform:translateY(26%)}}
+.cal.g{box-shadow:inset 0 0 0 1px rgba(92,245,176,.6)}.cal.g::before{background:radial-gradient(130% 45% at 50% 114%,rgba(92,245,176,.85),rgba(92,245,176,.3) 48%,transparent 92%)}.cal.r{box-shadow:inset 0 0 0 1px rgba(255,140,140,.6)}.cal.r::before{background:radial-gradient(130% 45% at 50% 114%,rgba(255,140,140,.85),rgba(255,140,140,.3) 48%,transparent 92%)}.cal.f{background:rgba(6,4,40,.3)}
+.mpg{position:relative;overflow:hidden}.mpg::after{content:'';position:absolute;left:-20%;top:-30%;width:80%;height:110%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.075),transparent);pointer-events:none;animation:calor 15s ease-in-out infinite alternate}
+@keyframes calor{0%{transform:translate(0,0)}50%{transform:translate(62%,34%)}100%{transform:translate(78%,-6%)}}
+@media (prefers-reduced-motion:reduce){.mpg::after{animation:none;opacity:0}}
+/* Cabeçalho de seção do Início (Figma Section Heading) */
+.sech{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 16px}.sech h3{font-weight:400;color:var(--lab)}.sech .lk{position:relative}.sech .lk::after{content:'';position:absolute;inset:-12px -8px}.sech .lk span{color:var(--pri);display:flex}
+.mais+.sech{margin-top:0}.in .mais:has(+.sech){margin-bottom:32px}.kv+.sech{margin-top:28px}.li+.sech{margin-top:26px}
+/* Disponível para negociar: etapas ligadas por uma linha */
+.etp{list-style:none;margin:0;padding:0}.etp li{position:relative;display:flex;align-items:center;gap:12px;height:40px;font-size:14px;line-height:24px}.etp li+li{margin-top:16px}.etp li:nth-child(2){margin-top:28px}.etp .grow{color:#B8B8B8}.etp b{white-space:nowrap}
+.etp li+li::before{content:'';position:absolute;left:20px;top:-12px;height:8px;width:1px;background:rgba(255,255,255,.12)}.etp li:nth-child(2)::before{top:-24px;height:20px}.etp li:last-child .logo{color:#fff}
+.lkb{position:relative;margin-top:24px;height:24px}.lkb span{color:var(--pri);display:flex}.lkb::after{content:'';position:absolute;inset:-12px -8px}
+.ent{margin:16px 0 24px;font-size:14px;line-height:22px}.ent dt{font-weight:500}.ent dd{margin:2px 0 16px;color:var(--mut)}
