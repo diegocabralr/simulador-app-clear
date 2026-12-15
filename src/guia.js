@@ -12,6 +12,7 @@ const CAM=[
 // O caminho parte do que a pessoa já fez; só recomeça os saldos quando falta algo para ele funcionar
 const PRE={comprar:()=>disp()>=100*ATIVOS.VALE3.px,ordem:()=>garLivre()>=TKS.WDOF26.marg,chart:()=>garLivre()>=TKS.WDOF26.marg,zerar:()=>!!abertoDT(),resgatar:()=>valorDe('TP25')>=30};
 function guiar(id){const c=CAM.find(x=>x.id===id),ok=!PRE[id]||PRE[id]();abreCfg(false);if(ok){S.bol=bol0();S.skip=S.bk=false;monta(c.m);}else{recomeca(c.m);dica('Saldos reiniciados para este caminho');}G=c;painel();guiaTick();}
+function marca(id){if(G?.id===id)G=null;else if(!feitos.delete(id))return guiar(id);painel();guiaTick();}
 function guiaTick(){
   const e=$('#gd');if(!G||d){e.classList.remove('on');return;}let al=null;const raizes=[stack.at(-1).el,...(SH?[$('#layer')]:[])];
   if(!performance||performance.now()<trava){e.classList.remove('on');return;}
@@ -29,14 +30,14 @@ const cfgAberta=()=>$('#panel').classList.contains('open');
 function abreCfg(o){$('#panel').classList.toggle('open',o);$('#cfg').setAttribute('aria-expanded',o);if(!o&&$('#panel').contains(document.activeElement))$('#cfg').focus({preventScroll:true});}
 function painel(){
   const hot=document.body.classList.contains('hot'),f=document.activeElement,q=$('#panel').contains(f)?['l','c','g'].filter(k=>f.dataset[k]).map(k=>`[data-${k}="${f.dataset[k]}"]`)[0]:'';
-  $('#panel').innerHTML=`<h2 id="cfgt">${t('Configurar protótipo')}</h2>
+  $('#panel').innerHTML=`<div class="cfh"><h2 id="cfgt">${t('Configurar protótipo')}</h2><button data-c="fechar" aria-label="${t('Fechar')}">${ic('close','',30)}</button></div>
   <div class="ctl"><div class="seg" role="group" aria-label="${t('Idioma')}">${['en','pt'].map(l=>`<button data-l="${l}" aria-pressed="${LANG===l}">${l.toUpperCase()}</button>`).join('')}</div><button data-c="areas" aria-pressed="${hot}">${t('Mostrar áreas de toque')}</button><button data-c="reset">${t('Recomeçar')}</button></div>
-  <h3>${t('Caminhos para experimentar')}</h3><p>${t('Escolha um caminho e siga o anel claro na tela, ou navegue livremente.')}</p><ul class="tasks">${CAM.map(c=>`<li class="${feitos.has(c.id)?'ok':''} ${G?.id===c.id?'on':''}"><button data-g="${c.id}" ${G?.id===c.id?'aria-current="step"':''}><i>${CHK}</i><span>${t(c.l)}</span></button></li>`).join('')}</ul>
+  <h3>${t('Caminhos para experimentar')}</h3><p>${t('Escolha um caminho e siga o anel claro na tela, ou navegue livremente.')}</p><ul class="tasks">${CAM.map(c=>`<li><button role="checkbox" data-g="${c.id}" aria-checked="${G?.id===c.id?'mixed':feitos.has(c.id)}"><i>${CHK}</i><span>${t(c.l)}</span></button></li>`).join('')}</ul>
   <small>${t('Protótipo de estudo. Saldos, preços, ordens e posições são fictícios e nada é enviado.')} ${t('O que você fizer fica salvo neste navegador.')}</small>`;
   const b=$('#cfg'),n=t('Configurar protótipo');if(b.textContent!==n)b.innerHTML=ic('gear','',20)+`<span>${n}</span>`;
   if(q)$('#panel '+q)?.focus({preventScroll:true}); // redesenhar não tira o foco de quem usa o teclado
 }
-$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset;if(f.g)guiar(f.g);else if(f.l)idioma(f.l);else if(f.c==='areas')A.areas();else if(f.c==='reset'){feitos.clear();abreCfg(false);recomeca();}});
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset;if(f.g)marca(f.g);else if(f.l)idioma(f.l);else if(f.c==='fechar')abreCfg(false);else if(f.c==='areas')A.areas();else if(f.c==='reset'){feitos.clear();abreCfg(false);recomeca();}});
 $('#cfg').onclick=()=>abreCfg(!cfgAberta());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel,#cfg'))abreCfg(false);});
 const tituloPag=()=>{const n=LANG==='en'?'Clear app simulator':'Simulador do app Clear';document.documentElement.lang=LANG==='en'?'en':'pt-BR';document.title=n;$('#page').setAttribute('aria-label',n);};
