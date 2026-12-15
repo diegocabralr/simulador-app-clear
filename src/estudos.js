@@ -54,9 +54,8 @@ function bandas(L,c){const a=serie(L,'f'),m=media(a,c.p,c.t),u=[],d=[];m.forEach
 // MACD e RSI olham para o preço, que cresce no sentido contrário ao da altura
 function macd(L,c){const a=serie(L,'f'),A_=mExpo(a,c.a),B=mExpo(a,c.b),m=a.map((x,i)=>A_[i]==null||B[i]==null?null:(B[i]-A_[i])*PP),g=mExpo(m,c.g);return{m,g,h:m.map((x,i)=>g[i]==null?null:x-g[i])};}
 function rsi(L,c){const a=serie(L,c.s),n=c.p;let g=0,p=0;return a.map((x,i)=>{if(!i)return null;const v_=a[i-1]-x,u=Math.max(0,v_),d_=Math.max(0,-v_);if(i<=n){g+=u/n;p+=d_/n;}else{g=(g*(n-1)+u)/n;p=(p*(n-1)+d_)/n;}return i<n?null:p?100-100/(1+g/p):100;});}
-// O dia tem 40 velas, das 10h às 18h: a conta recomeça na abertura
-const vela0=L=>(L.n||0)+2;
-function vwap(L,c){const a=serie(L,c.s),z=vela0(L);let s=0,q=0;return L.map((x,i)=>{if((i+z)%40===0)s=q=0;s+=a[i]*x.v;q+=x.v;return s/q;});}
+// Diário: a conta recomeça na abertura do pregão
+function vwap(L,c){const a=serie(L,c.s);let s=0,q=0;return L.map((x,i)=>{if(abreDia(i,L.length))s=q=0;s+=a[i]*x.v;q+=x.v;return s/q;});}
 
 /* ---------- Desenho ---------- */
 const paineis=()=>Object.keys(ESTD).filter(k=>ESTD[k].pn&&S.est[k]);
@@ -85,7 +84,7 @@ function estudosP(g,x,bw,a,b){const L=paineis();D.ev={};const h=L.length?(b-a)/L
    const n=ult(q.m);if(n!=null){if(Math.abs(Y(n)-z)>13)cot('0',z,'rgba(194,194,212,.8)');cot(fm(n,0),Y(n),'#fff');D.ev.macd=fm(n,1);}}
   else{const v_=C.map(q=>q.v),me=media(v_,c.p,c.t),m=janela([v_]),Y=n=>t1-(t1-t0)*n/m,w=Math.max(1.2,bw*.65);
    entraE(g,k,y,h,()=>{C.forEach((q,i)=>{const X=x(i);if(X<-w||X>300)return;g.fillStyle=q.c<=q.o?'rgba(62,234,155,.5)':'rgba(242,128,128,.5)';g.fillRect(X-w/2,Y(q.v),w,t1-Y(q.v));});fio(g,me,x,Y,ESTD.vol.c);});g.restore();
-   const n=ult(v_);cot(fm(n,1),Y(n),'#fff');D.ev.vol=fm(n,1)+' '+t('mil');}
+   const n=ult(v_),q=volL(n);cot(q[0],Y(n),'#fff');D.ev.vol=q.join(' ').trim();}
   g.restore();});}
 
 Object.assign(EN,{'Configurações gerais':'General settings','Estudos':'Studies','Ajustar garantias':'Adjust margin','No gráfico':'On chart','Parâmetros':'Parameters','Restaurar padrão':'Restore default','Aplicar':'Apply',

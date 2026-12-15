@@ -76,9 +76,9 @@ function avisa(msg,id){
 const CHV='clear-sim-v1';
 function salva(){
   try{
-    const n=x=>Math.round(x*10)/10,cs={},sim={};
-    for(const k in CS){cs[k]=CS[k].map(c=>[n(c.o),n(c.c),n(c.h),n(c.l),n(c.v)]);sim[k]=[n(SIM[k].cur),n(SIM[k].tg)];}
-    localStorage.setItem(CHV,JSON.stringify({v:1,S,OID,cs,sim,nv:Object.fromEntries(Object.keys(CS).map(k=>[k,CS[k].n||0])),ok:[...feitos],hot:document.body.classList.contains('hot')}));
+    const n=x=>Math.round(x*10)/10,v5=L=>L.map(c=>[n(c.o),n(c.c),n(c.h),n(c.l),n(c.v)]),cs={},sim={},m1={};
+    for(const k in CS){cs[k]=v5(CS[k]);sim[k]=[n(SIM[k].cur),n(SIM[k].tg)];if(CX[k]?.m1)m1[k]=v5(CX[k].m1);} // dos intervalos, só os minutos: os outros saem deles e das velas de 1 hora
+    localStorage.setItem(CHV,JSON.stringify({v:1,S,OID,cs,sim,m1,rl:[RL.d,RL.m],ok:[...feitos],hot:document.body.classList.contains('hot')}));
   }catch{}
 }
 function carrega(){
@@ -91,8 +91,9 @@ function carrega(){
     if(!bom)return false;
     for(const k in b)if(k in e)b[k]=e[k]; // só as chaves que esta versão conhece
     S=b;S.tab='inicio';S.oq='';OID=x.OID;[...S.st,...S.dt].forEach(o=>{o.novo=0;});
-    CS={};SIM={};for(const k in TKS){CS[k]=x.cs[k].map(([o,c,h,l,v])=>({o,c,h,l,v}));CS[k].n=x.nv?.[k]||0;SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);}for(const k in S.est)if(!ESTD[k])delete S.est[k];if(!SETOR[S.mp])S.mp='petro';for(const [k,p] of Object.entries(S.cot)){if(BASE[k]?.px&&num(p)&&Math.abs(p/BASE[k].px-1)<.02)poeCot(k,p);else delete S.cot[k];}
-    TK='WDOF26';aplica();C=CS[TK];(x.ok||[]).forEach(i=>feitos.add(i));document.body.classList.toggle('hot',!!x.hot);
+    const v5=L=>L.map(([o,c,h,l,v])=>({o,c,h,l,v}));CS={};SIM={};CX={};RL=rl0();{const r=x.rl;if(r?.length===2&&r.every(Number.isInteger)&&r[0]>=0&&r[1]>=0&&r[1]<DIA){RL.d=r[0];RL.m=r[1];}}
+    for(const k in TKS){CS[k]=v5(x.cs[k]);SIM[k]=simDe(x.sim[k][0],x.sim[k][1]);const m=x.m1?.[k];if(x.rl&&m?.length===PER.m1.q&&m.every(c=>c.length===5&&c.every(num)))CX[k]={m1:v5(m)};}if(!PER[S.per])S.per='h1';if(!TIPO[S.gt])S.gt='candle';for(const k in S.est)if(!ESTD[k])delete S.est[k];if(!SETOR[S.mp])S.mp='petro';for(const [k,p] of Object.entries(S.cot)){if(BASE[k]?.px&&num(p)&&Math.abs(p/BASE[k].px-1)<.02)poeCot(k,p);else delete S.cot[k];}
+    usaTK('WDOF26');(x.ok||[]).forEach(i=>feitos.add(i));document.body.classList.toggle('hot',!!x.hot);
     return true;
   }catch{return false;}
 }

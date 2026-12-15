@@ -16,7 +16,7 @@ ic.eyeoff=ic.eye.replace('</svg>','<path d="M3 13 13 3" stroke="currentColor" st
 ic.back=ic.back;
 const img={}; for(const f of fs.readdirSync(path.join(R,'img')))if(f.endsWith('.webp')&&f!=='dtbg.webp')img[f.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync(path.join(R,'img',f)).toString('base64');
 img.globo='data:image/svg+xml;base64,'+Buffer.from(raw.flagus.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')).toString('base64');
-const js=`const ICONES=${JSON.stringify(ic)};\nconst IMG=${JSON.stringify(img)};\n`+['dados','conta','motor','telas','extras','daytrade','estudos','explorardt','guia'].map(f=>rd(`src/${f}.js`)).join('\n');
+const js=`const ICONES=${JSON.stringify(ic)};\nconst IMG=${JSON.stringify(img)};\n`+['dados','conta','motor','telas','extras','daytrade','estudos','graficos','explorardt','guia'].map(f=>rd(`src/${f}.js`)).join('\n');
 const st=`<b>19:41</b>${ic.wifi.replace('<svg','<svg style="left:291px;top:13px"')}${ic.batt.replace('<svg','<svg style="left:318px;top:16px"')}`.replaceAll('currentColor','#fff');
 const html=rd('src/index.html').replace('/*CSS*/',()=>rd('src/fontes.css')+'\n'+rd('src/style.css')).replace('<!--STATUS-->',()=>st).replace('/*JS*/',()=>js.replaceAll('</script','<\\/script'));
 fs.writeFileSync(path.join(R,'index.html'),html);
