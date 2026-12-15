@@ -19,6 +19,7 @@ Object.assign(ICONES,{
   apaga:sv('<path d="M8.5 5.5H19a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H8.5L3.5 12z"/><path d="M11 9.5l5 5M16 9.5l-5 5"/>'),
   camadas:sv('<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>'),
   ordenar:sv('<path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3"/>'),
+  praFim:sv('<path d="M4.5 12h11.5M11.5 7.5L16 12l-4.5 4.5M19.5 6.5v11"/>').replace('width="24" height="24"','width="16" height="16"'),
   seta2:sv('<path d="M5 12h14M14 7l5 5-5 5"/>'),
   erroC:sv('<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>'),
   gostei:ICONES.like||'',
@@ -57,7 +58,7 @@ Object.assign(EN,{'Renda variável':'Equities','Renda Fixa':'Fixed Income','Apli
  'Sem ordens':'No orders','Quando você envia uma ordem no dia, ela aparecerá por aqui em breve.':'Orders you send during the day will show up here shortly.','Sem posição':'No position','Quando você comprar esse ativo, sua posição aparecerá por aqui.':'When you buy this asset, your position will show up here.','Ver detalhes':'View details',
  'Você só tem {n} para vender.':'You only have {n} to sell.','Acima do disponível.':'Above what is available.','Entenda este valor':'About this value','Preço vezes a quantidade':'Price times quantity','Saldo e investimentos, menos a margem em uso':'Balance and investments, minus margin in use','Saldo da conta, menos as ordens em aberto':'Account balance, minus open orders',
  'Garantia livre insuficiente para essa quantidade.':'Not enough free margin for this quantity.','Saldos reiniciados para este caminho':'Balances reset for this path','O que você fizer fica salvo neste navegador.':'What you do is saved in this browser.','Você não tem ativos na carteira':'You have no assets in your portfolio',
- 'Voltar ao zoom original':'Reset zoom','Role para zoom, segure para criar ordem':'Scroll to zoom, hold to create an order','Dois dedos dão zoom, segurar cria uma ordem':'Pinch to zoom, hold to create an order',
+ 'Voltar ao preço atual':'Back to the current price','mil':'K','Expandir ofertas':'Expand offers','Reduzir ofertas':'Collapse offers','Role para zoom, segure para criar ordem':'Scroll to zoom, hold to create an order','Dois dedos dão zoom, segurar cria uma ordem':'Pinch to zoom, hold to create an order',
  'Stop':'Stop','Preço da ordem':'Order price','Qtd. env.':'Qty sent','Qtd. ex.':'Qty filled','Preço env.':'Price sent','Valor total':'Total value','Reduzir gráfico':'Collapse chart','Produto':'Product','Enviar ordem segurando no gráfico':'Send an order by holding the chart','Segure no gráfico':'Hold on the chart','Em alta':'Trending','Cripto':'Crypto',
  'Esses fundos (ETFs) reúnem empresas que pagam dividendos relativamente altos, com foco em renda recorrente.':'These funds (ETFs) bring together companies that pay relatively high dividends, focused on recurring income.',
  'Esses fundos (ETFs) reúnem empresas que desenvolvem ou utilizam inteligência artificial para inovar.':'These funds (ETFs) bring together companies that develop or use artificial intelligence to innovate.',
@@ -88,16 +89,23 @@ V.meusAtivos=p=>{const L=CLS[p.c],ks=Object.keys(CLS);
  const item=k=>{const a=ATIVOS[k],r=resA(k);return `<div class="mai"><div class="li" style="min-height:40px">${logo(k)}<span class="grow"><b style="font-size:16px">${k}</b><span class="s12 mut">${a.n}</span></span></div>
   ${[['Preço médio',v(brl(r.med))],['Preço atual',v(brl(a.px))],['Resultado diário',sinalR(r.dia,'s12')+` <span class="s12 ${r.dia<0?'dn':'up'}">(${fm(Math.abs(r.diaP))}%)</span>`],['Resultado total',sinalR(r.tot,'s12')+` <span class="s12 ${r.tot<0?'dn':'up'}">(${fm(Math.abs(r.totP))}%)</span>`]].map(([l,x])=>`<div class="kv s14" style="height:28px"><span class="lab">${t(l)}</span><b>${x}</b></div>`).join('')}
   <div class="btns" style="margin-top:12px">${bt('Detalhes','ativo','s sm grow',k)}${bt('Negociar','negociar','p sm grow',k)}</div></div>`;};
+ const lista=()=>`<div class="kv s14" style="height:48px;margin-top:8px"><span>${t('Valor aplicado')}</span><b>${v(brl(soma(L,custo)))}</b></div><div class="ln"></div>
+ <div class="kv" style="margin:16px 0"><span class="s12 mut">${L.length} ${t(L.length===1?'ativo':'ativos')}</span><span style="display:flex;gap:12px;align-items:center"><button class="lk" data-a="nd">${t('Ordenar')}${ic('ordenar')}</button>${icb('lista','nd','Ver em lista')}</span></div>
+ ${L.length?L.map(item).join(''):`<p class="s14 mut" style="padding:24px 0;text-align:center">${t(p.c==='bdrs'?'Você não possui BDRs':'Você não tem ativos na carteira')}</p>`}`;
+ if(p.so)return lista();
  return `${topo(t('Minha carteira'),icb('chat','nd','Conversas'))}<div class="pg sy"><div style="padding:24px 16px 48px">
  <div class="sx bl chips" style="margin-bottom:20px">${ks.map(k=>`<button class="chip big2 ${p.c===k?'on':''}" data-a="maTab" data-v="${k}">${t(CLSN[k])}</button>`).join('')}</div>
  <div class="sx bl mac2" id="macs">${ks.map(card).join('')}</div><div class="dots">${ks.map(k=>`<i class="${p.c===k?'on':''}"></i>`).join('')}</div>
- <div class="kv s14" style="height:48px;margin-top:8px"><span>${t('Valor aplicado')}</span><b>${v(brl(soma(L,custo)))}</b></div><div class="ln"></div>
- <div class="kv" style="margin:16px 0"><span class="s12 mut">${L.length} ${t(L.length===1?'ativo':'ativos')}</span><span style="display:flex;gap:12px;align-items:center"><button class="lk" data-a="nd">${t('Ordenar')}${ic('ordenar')}</button>${icb('lista','nd','Ver em lista')}</span></div>
- ${L.length?L.map(item).join(''):`<p class="s14 mut" style="padding:24px 0;text-align:center">${t(p.c==='bdrs'?'Você não possui BDRs':'Você não tem ativos na carteira')}</p>`}
+ <div id="mab">${lista()}</div>
  <button class="crd" data-a="nd" style="margin-top:24px"><span class="logo">${ic('like')}</span><span class="grow"><span class="s12 mut" style="display:block">${t('Avalie sua experiência')}</span>${t('Com essa página')}</span>${ic('chevr')}</button></div></div>`;};
-M.meusAtivos=s=>{const c=$('#macs',s.el),ks=Object.keys(CLS);const i=ks.indexOf(s.p.c);requestAnimationFrame(()=>{c.scrollLeft=i*c.firstElementChild.offsetWidth+i*12;});
- c.onscroll=()=>{clearTimeout(c.tm);c.tm=setTimeout(()=>{const j=Math.round(c.scrollLeft/(c.firstElementChild.offsetWidth+12));if(ks[j]&&ks[j]!==s.p.c){s.p.c=ks[j];atualiza(s);}},140);};};
-A.maTab=k=>{const s=stack.at(-1);s.p.c=k;atualiza(s);};
+// O cartão acompanha o dedo; filtro e marcadores seguem a rolagem e só a lista de baixo é trocada
+M.meusAtivos=s=>{const c=$('#macs',s.el),f=$('.chips',s.el),B=$$('.chip',f),P=$$('.dots i',s.el),ks=Object.keys(CLS),i0=ks.indexOf(s.p.c);
+ c.scrollLeft=paradas(c)[i0];f.scrollLeft=centro(f,B[i0]);
+ pagina(c,i0,i=>{B.forEach((b,j)=>b.classList.toggle('on',i===j));P.forEach((b,j)=>b.classList.toggle('on',i===j));centra(f,B[i]);},
+  i=>{if(ks[i]===s.p.c)return;const dir=Math.sign(i-ks.indexOf(s.p.c)),y=$('.pg',s.el),m=$('#mab',s.el);s.p.c=ks[i];
+   y.firstElementChild.style.minHeight=y.scrollTop+y.clientHeight+'px';m.innerHTML=V.meusAtivos({c:s.p.c,so:1});
+   an(m,[{opacity:0,transform:`translateX(${24*dir}px)`},{opacity:1,transform:'none'}],320);});};
+A.maTab=k=>$('#macs',stack.at(-1).el).ir(Object.keys(CLS).indexOf(k));
 
 /* ---------- Minhas listas ---------- */
 const LISTN={fav:'Minhas ações',up:'Maiores altas',down:'Maiores baixas'};
@@ -127,7 +135,7 @@ V.etfTemas=()=>`<div class="top">${icb('back','back','Voltar')}</div><div class=
  <div class="sx bl lcar" id="lcar">${LCAR.map(([a,b,L])=>`<div class="lc"><button class="kv" data-a="nd" style="width:100%;text-align:left;align-items:flex-start"><span><b style="font-size:16px;display:block">${t(a)}</b><span class="s12 lab">${t(b)}</span></span>${ic('chevr')}</button><div class="lci">${L.map(k=>`<button class="li" data-a="cota" data-v="${k}">${logo(k)}<span class="grow"><b>${k}</b><span class="s12 mut">${ATIVOS[k].n}</span></span>${ic('chevr')}</button>`).join('')}</div></div>`).join('')}</div>
  <div class="dots">${LCAR.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
  <h3 style="margin:32px 0 16px">${t('Temas organizados para você')}</h3><div style="display:grid;gap:16px">${Object.keys(TEMAS).map(temaC).join('')}</div></div></div>`;
-M.etfTemas=s=>{const c=$('#lcar',s.el);c.onscroll=()=>{const w=c.firstElementChild.offsetWidth+12,i=Math.round(c.scrollLeft/w);$$('.dots i',s.el).forEach((x,j)=>x.classList.toggle('on',i===j));};};
+M.etfTemas=s=>pagina($('#lcar',s.el),0,i=>$$('.dots i',s.el).forEach((x,j)=>x.classList.toggle('on',i===j)));
 A.etfTema=k=>{padOff();push('etfTema',{k},'y');};
 V.etfTema=p=>{const m=TEMAS[p.k];return `<div class="etfh" style="background-image:url(${IMG.etf_hero&&p.k==='div'?IMG.etf_hero:IMG[m.img]})"></div><div class="top">${icb('close','back','Fechar','k')}<span class="grow"></span>${icb('chat','nd','Conversas','k')}</div>
  <div class="sy" style="position:absolute;inset:0"><div><div style="height:248px"></div><div class="etfc"><div style="font-size:24px;line-height:32px;font-weight:500">${t(m.n)}</div><p class="s14 lab" style="margin:12px 0 24px">${t(m.x)}</p>

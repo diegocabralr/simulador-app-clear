@@ -15,7 +15,7 @@ function fit(){
   document.body.classList.toggle('m',m);
   const box=$('#box'),ph=$('#phone');
   if(m){K=IW/375;H=Math.max(600,Math.round(IH/K));K=Math.min(K,IH/H);box.style.width=375*K+'px';box.style.height=IH+'px';box.style.marginLeft=(IW-375*K)/2+'px';}
-  else{H=812;const side=innerWidth>860?470:0;K=Math.min(1.12,(innerHeight-32)/836,(innerWidth-side-40)/399);box.style.width=399*K+'px';box.style.height=836*K+'px';box.style.marginLeft='';}
+  else{H=812;K=Math.min(1.12,(innerHeight-32)/836,(innerWidth-144)/399);box.style.width=399*K+'px';box.style.height=836*K+'px';box.style.marginLeft='';}
   ph.style.transform=`scale(${K})`;scr.style.height=H+'px';
   stack.forEach(s=>s.fit?.());
 }
@@ -32,7 +32,7 @@ addEventListener('pointermove',e=>{
   fg.classList.toggle('hot',!!e.target.closest?.('[data-a]:not([data-a=nd]),input,[data-drag]'));
 });
 document.documentElement.addEventListener('pointerleave',()=>fg.classList.remove('on'));
-addEventListener('keydown',e=>{if(e.key==='Tab'){document.body.classList.add('kb');fg.classList.remove('on');}if(e.key==='Escape'){if(PAD)padOff();else if(SH)closeSheet();else if(stack.length>1)A.back();}});
+addEventListener('keydown',e=>{if(e.key==='Tab'){document.body.classList.add('kb');fg.classList.remove('on');}if(e.key==='Escape'){if(cfgAberta())abreCfg(false);else if(PAD)padOff();else if(SH)closeSheet();else if(stack.length>1)A.back();}});
 function onda(p){const r=document.createElement('i');r.className='rip';r.style.left=p.x+'px';r.style.top=p.y+'px';scr.append(r);setTimeout(()=>r.remove(),560);}
 
 /* ---------- Toque e arraste ---------- */
@@ -55,14 +55,14 @@ addEventListener('pointermove',e=>{
     d.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';unpress();noclick=true;
     const g=d.t.closest('[data-drag]'),hd=g&&DRAG[g.dataset.drag];
     if(hd&&hd.ax===d.ax){d.h=hd;d.s=hd.start(g);}
-    else if(d.ty==='mouse'){d.sc=finder(d.t,d.ax);if(d.sc){d.s0=d.ax==='x'?d.sc.scrollLeft:d.sc.scrollTop;}}
+    else if(d.ty==='mouse'){d.sc=finder(d.t,d.ax);if(d.sc){if(d.ax==='x')pega(d.sc);d.s0=d.ax==='x'?d.sc.scrollLeft:d.sc.scrollTop;}}
   }
   if(d.h)d.h.move(dx,dy,d.s);
   else if(d.sc){
     const a=d.ax==='x',w=d.s0-(a?dx:dy),mx=a?d.sc.scrollWidth-d.sc.clientWidth:d.sc.scrollHeight-d.sc.clientHeight;
     if(a)d.sc.scrollLeft=w;else d.sc.scrollTop=w;
-    const ov=w<0?-w:w>mx?mx-w:0,c=d.sc.firstElementChild;
-    if(c&&!a){c.style.transition='none';c.style.transform=ov?`translateY(${Math.sign(ov)*Math.pow(Math.abs(ov),.72)}px)`:'';d.ov=c;}
+    const ov=w<0?-w:w>mx?mx-w:0,c=a?d.sc:d.sc.firstElementChild; // nas pontas, a faixa cede um pouco
+    if(c){c.style.transition='none';c.style.transform=ov?`translate${a?'X':'Y'}(${Math.sign(ov)*Math.pow(Math.abs(ov),.72)}px)`:'';d.ov=c;}
   }
 });
 function fim(){
@@ -71,11 +71,39 @@ function fim(){
   if(q.h)q.h.end(q.vx,q.vy,q.s);
   else if(q.sc){
     if(q.ov&&q.ov.style.transform){q.ov.style.transition='transform .45s '+OUT;q.ov.style.transform='';}
-    const a=q.ax==='x';let vl=-(a?q.vx:q.vy)*16;if(Math.abs(vl)>1){let last=performance.now();const st=n=>{const k=Math.min(3,(n-last)/16.7);last=n;if(a)q.sc.scrollLeft+=vl*k;else q.sc.scrollTop+=vl*k;vl*=Math.pow(.95,k);if(Math.abs(vl)>.25)inert=requestAnimationFrame(st);};inert=requestAnimationFrame(st);}
+    const a=q.ax==='x';if(a&&q.sc.snp)return encaixa(q.sc,q.s0,-q.vx),void setTimeout(()=>{noclick=false;},0);
+    let vl=-(a?q.vx:q.vy)*16;if(Math.abs(vl)>1){let last=performance.now();const st=n=>{const k=Math.min(3,(n-last)/16.7);last=n;if(a)q.sc.scrollLeft+=vl*k;else q.sc.scrollTop+=vl*k;vl*=Math.pow(.95,k);if(Math.abs(vl)>.25)inert=requestAnimationFrame(st);};inert=requestAnimationFrame(st);}
   }
   setTimeout(()=>{noclick=false;},0);
 }
 addEventListener('pointerup',fim);addEventListener('pointercancel',fim);
+/* Rolagem horizontal. Nas faixas de cartões o encaixe do navegador desfazia cada passo do arraste do mouse e a faixa saltava
+   de um cartão para outro; agora ele fica desligado enquanto o dedo arrasta e a faixa desliza até o cartão ao soltar. */
+const temEncaixe=c=>c.snp??=getComputedStyle(c).scrollSnapType!=='none';
+function pega(c){const s=temEncaixe(c);c.rl?.();if(s)c.style.scrollSnapType='none';}
+const paradas=c=>{const L=[...c.children].filter(e=>e.offsetWidth),m=c.scrollWidth-c.clientWidth,x0=L[0]?.offsetLeft||0;return L.map(e=>Math.max(0,Math.min(m,e.offsetLeft-x0)));};
+const perto=(L,x)=>L.reduce((m,p,i)=>Math.abs(p-x)<Math.abs(L[m]-x)?i:m,0);
+function rolaX(c,x,dst=null){
+  pega(c);c.dst=dst;const a=c.scrollLeft;x=Math.max(0,Math.min(c.scrollWidth-c.clientWidth,x));
+  const fimR=()=>{c.rl=null;c.dst=null;if(c.snp)c.style.scrollSnapType='';};if(Math.abs(x-a)<.5)return fimR();
+  const p=tween(a,x,Math.min(560,320+Math.abs(x-a)*.4),z=>{c.scrollLeft=z;},fimR);
+  c.rl=livre=>{p();c.rl=null;c.dst=null;if(livre&&c.snp)c.style.scrollSnapType='';};
+}
+function encaixa(c,s0,v){const P=paradas(c),x=c.scrollLeft,i0=perto(P,s0);let i=perto(P,x+v*140);
+  const s=Math.sign(x-s0),p=P[i0+s]; // um peteleco, ou pouco mais de um quarto do caminho, já passa para o próximo
+  if(i===i0&&p!=null&&(v*s>.3||(v*s>-.1&&Math.abs(x-s0)>.28*Math.abs(p-P[i0]))))i+=s;
+  if(c.ir)c.ir(i);else rolaX(c,P[i],i);}
+// No toque quem encaixa é o navegador; se ele parar entre dois cartões, a faixa termina o caminho
+function assenta(c,ok){let tq=0,s0=null;const q=()=>{clearTimeout(c.tm);c.tm=setTimeout(()=>{if(tq||d?.sc===c||c.rl)return q();const x=c.scrollLeft,P=paradas(c);if(Math.abs(P[perto(P,x)]-x)>1.5)encaixa(c,s0??x,0);else ok?.();s0=null;},100);};
+  c.addEventListener('scroll',q);c.addEventListener('touchstart',()=>{tq=1;s0=c.scrollLeft;},{passive:true});['touchend','touchcancel'].forEach(n=>c.addEventListener(n,()=>{tq=0;q();}));}
+// Cartões com marcadores: vivo(i) acompanha a rolagem; parou(i) troca o conteúdo ligado ao cartão
+function pagina(c,i0,vivo,parou){let j=i0;const ve=i=>{if(i!==j){const de=j;j=i;vivo(i,de);}};
+  c.addEventListener('scroll',()=>ve(c.dst??perto(paradas(c),c.scrollLeft)));assenta(c,()=>parou?.(j));
+  c.ir=i=>{ve(i);rolaX(c,paradas(c)[i],i);parou?.(i);};}
+const centro=(c,e)=>e.offsetLeft-c.firstElementChild.offsetLeft+(parseFloat(getComputedStyle(c).paddingLeft)||0)-(c.clientWidth-e.offsetWidth)/2;
+const centra=(c,e)=>{if(c&&e)rolaX(c,centro(c,e));};
+// Rolagem do próprio aparelho (toque ou trackpad) assume no meio do movimento
+['wheel','touchstart'].forEach(n=>scr.addEventListener(n,e=>{if(n==='wheel'&&Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.target.closest?.('.sx')?.rl?.(1);},{passive:true}));
 scr.addEventListener('dragstart',e=>e.preventDefault());
 let trava=0;
 scr.addEventListener('click',e=>{

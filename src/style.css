@@ -8,27 +8,31 @@ html,body{height:100%}
 body{font:400 16px/24px 'Clear Geo',system-ui,sans-serif;background:#E7E9F2;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 b,strong{font-weight:500}
-#page{height:100%;display:grid;grid-template-columns:minmax(300px,380px) minmax(420px,auto);justify-content:center;gap:clamp(32px,7vw,120px);padding:0 32px}
-#panel{align-self:center;max-height:100vh;overflow:auto;padding:32px 4px;scrollbar-width:none}
-#panel h1{font-weight:500;font-size:32px;line-height:40px;letter-spacing:-.01em;text-wrap:balance}
-#panel>p{margin-top:8px;color:#4D4C7C;max-width:34ch}
-#panel h2{font-weight:500;font-size:14px;line-height:24px;margin:28px 0 4px;color:#4D4C7C}
+#page{height:100%}
+#cfg{position:fixed;right:16px;top:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);z-index:101;transition:background .15s,color .15s}
+#cfg:hover{background:#F6F7FB}#cfg[aria-expanded=true]{background:var(--ink);color:#fff}
+#cfg path{fill:currentColor}
+#panel{position:fixed;right:16px;top:72px;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:24px;border-radius:24px;background:#fff;box-shadow:0 2px 4px rgba(22,20,91,.08),0 24px 64px -12px rgba(22,20,91,.32);z-index:100;transform-origin:calc(100% - 22px) -22px;transform:scale(.96);opacity:0;visibility:hidden;transition:transform .2s var(--out),opacity .15s,visibility .2s}
+#panel.open{transform:none;opacity:1;visibility:visible}
+#panel h2{font-weight:500;font-size:20px;line-height:28px}
+#panel h3{font-weight:500;font-size:16px;line-height:24px;margin-top:24px}
+#panel p{margin:4px 0 8px;font-size:14px;line-height:20px;color:#4D4C7C}
 .tasks{list-style:none}
-.tasks button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 12px;margin-left:-12px;border-radius:16px;transition:background .15s}
+.tasks{margin:0 -12px}.tasks button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:8px 12px;border-radius:16px;transition:background .15s}
 .tasks button:hover{background:rgba(22,20,91,.06)}
-.tasks .on button{background:#fff}
+.tasks .on button{background:#EEF0F7}
 .tasks i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #9F9EBB;display:grid;place-items:center;transition:background .25s,border-color .25s}
 .tasks i svg{width:14px;height:14px;display:block;stroke:#fff;fill:none;stroke-width:2;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .35s .1s}
 .tasks .ok i{background:#0A7F4C;border-color:#0A7F4C}.tasks .ok i svg{stroke-dashoffset:0}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;align-items:center}
-.ctl button{height:40px;padding:0 16px;border-radius:20px;background:#fff;font-size:14px;font-weight:500;transition:background .15s,color .15s}
-.ctl button:hover{background:#F6F7FB}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.ctl button{height:40px;padding:0 16px;border-radius:20px;background:#EEF0F7;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.ctl button:hover{background:#E3E6F1}
 .ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
-.seg{display:flex;background:#fff;border-radius:20px}
+.seg{display:flex;background:#EEF0F7;border-radius:20px}
 .seg button{background:none;min-width:48px;text-align:center;padding:0 14px}
-#panel small{display:block;margin-top:24px;font-size:12px;line-height:18px;color:#5E5D88;max-width:44ch}
-#panel :focus-visible,#fab:focus-visible{outline:2px solid #0077C8;outline-offset:2px}
-#stage{display:grid;place-items:center;min-width:0}
+#panel small{display:block;margin-top:16px;font-size:12px;line-height:18px;color:#5E5D88;max-width:44ch}
+#panel :focus-visible,#cfg:focus-visible{outline:2px solid #0077C8;outline-offset:2px}
+#stage{display:grid;place-items:center;height:100%}
 #box{position:relative;flex:none}
 #phone{position:absolute;left:0;top:0;width:399px;height:836px;transform-origin:0 0;border-radius:64px;background:#0B0B14;
   box-shadow:inset 0 0 0 1.5px #55566A,inset 0 0 0 4px #15151F,0 2px 4px rgba(22,20,91,.12),0 24px 48px -12px rgba(22,20,91,.28),0 64px 96px -32px rgba(22,20,91,.3)}
@@ -272,7 +276,7 @@ h3{font-weight:500;font-size:16px;line-height:24px}
 .dtk .dtbg{opacity:1;transition:none}
 .dtk canvas{position:absolute;left:0;top:0;touch-action:none}.pils,.pils *,.ctp,.ctp *{touch-action:none}
 .ohlc{position:absolute;left:0;right:0;top:110px;display:flex;justify-content:space-between;gap:4px;padding:0 16px;font-size:12px;line-height:24px;white-space:nowrap;color:var(--lab);z-index:2}
-.ohlc b{color:#fff}
+html[lang=en] .ohlc{font-size:11.5px}.ohlc b{color:#fff}
 .tl1{position:absolute;left:16px;right:16px;top:142px;height:32px;display:flex;align-items:center;gap:8px;z-index:2}
 .tl1 .ic{width:32px;height:32px}
 .met{position:absolute;left:0;right:0;height:44px;display:flex;font-size:12px;line-height:20px;z-index:2;touch-action:pan-x;background:linear-gradient(transparent,var(--bg) 14px)}
@@ -302,19 +306,12 @@ h3{font-weight:500;font-size:16px;line-height:24px}
 #gd.drag::before,#gd.drag::after{animation:gdd 1.5s cubic-bezier(.4,0,.2,1) infinite;background:rgba(255,255,255,.3)}#gd.drag::after{display:none}
 @keyframes gdd{0%{transform:none;opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(130px);opacity:0}}
 
-/* Janela estreita e celular de verdade */
-@media (max-width:860px){
-  #page{display:block;padding:0}#stage{height:100%}
-  #panel{position:fixed;inset:auto 0 0;max-height:86vh;background:#F3F4F9;border-radius:24px 24px 0 0;padding:24px 24px 32px;z-index:100;transform:translateY(105%);visibility:hidden;transition:transform .35s var(--out),visibility .35s}
-  #panel.open{transform:none;visibility:visible;box-shadow:0 -12px 48px rgba(0,0,40,.35)}
-  #panel h1{font-size:24px;line-height:32px}
-  #fab{display:block;position:fixed;right:16px;bottom:16px;height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;font-weight:500;font-size:14px;z-index:90}
-}
+/* Celular de verdade: o app ocupa a tela; as opções ficam no toque em "DC" */
 body.m #phone{background:none;box-shadow:none;border-radius:0;width:auto;height:auto}
-body.m #phone::before,body.m #phone::after,body.m #btnl,body.m #island,body.m #homebar,body.m #fab{display:none}
+body.m #phone::before,body.m #phone::after,body.m #btnl,body.m #island,body.m #homebar,body.m #cfg,body.m #panel{display:none}
 body.m #screen{left:0;top:0;border-radius:0}
 html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{position:fixed;left:0;top:0;overflow:hidden}
-@media (prefers-reduced-motion:reduce){#screen *,#screen *::before,#screen *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.spin,.sk i::after{animation-duration:1.6s!important}}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}#screen *,#screen *::before,#screen *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.spin,.sk i::after{animation-duration:1.6s!important}}
 
 /* ---------- Telas do mapa de cenários ---------- */
 .orow{display:flex;gap:12px;align-items:center}.orow .fld{flex:1}
@@ -366,7 +363,23 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .cr.off .crb{color:var(--hint)}
 .hdl{width:40px;height:56px;display:grid;place-items:center;touch-action:none;cursor:grab;margin-right:-8px}
 .cr.drg{transition:none;position:relative;z-index:2;background:var(--card);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,30,.5)}
-.zm{position:absolute;right:56px;height:32px;padding:0 10px;border-radius:999px;z-index:3;font-size:12px;line-height:32px;font-weight:500;color:#fff;background:rgba(40,40,110,.9);font-variant-numeric:tabular-nums}.zm[hidden]{display:none}.zm.press{transform:scale(.95)}
+/* Volta ao preço atual: só aparece quando o gráfico foi rolado para trás no tempo */
+.agr{position:absolute;left:16px;width:32px;height:32px;z-index:3;background:rgba(40,40,110,.9);opacity:0;scale:.6;visibility:hidden;transition:transform .2s var(--out),opacity .18s,scale .26s var(--hop),visibility 0s .2s}
+.agr::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.agr.on{opacity:1;scale:1;visibility:visible;transition-delay:0s}
+/* Book de ofertas (Figma 35:115050) */
+.dtk canvas,.dtk .pils{transition:opacity .2s,visibility 0s}.dtk.lv canvas,.dtk.lv .pils,.dtk.lv .ctp,.dtk.lv .agr{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.dtk.lv .cth{display:none}
+.lvr{position:absolute;left:0;top:186px;width:375px;z-index:1;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.dtk.lv .lvr{opacity:1;visibility:visible;transition-delay:0s}
+.lvh{display:flex;justify-content:space-between;height:32px;padding:8px 16px;font-size:10px;line-height:16px;font-weight:500;color:var(--lab)}
+.lvs{height:calc(100% - 32px);outline-offset:-2px}
+.lvl{display:flex;height:40px;font-size:12px;line-height:40px;font-variant-numeric:tabular-nums}
+.lvl>span{position:relative;flex:1;display:flex;justify-content:space-between;padding:0 16px}
+.lvl .c{background:linear-gradient(90deg,rgba(2,0,77,0),rgba(33,8,46,.5) 50%,#400F0F)}.lvl .v{background:linear-gradient(90deg,rgba(2,49,29,0),rgba(2,25,53,.5) 50%,var(--bg))}
+.lvl b,.lvl em{position:relative;font-style:normal;font-weight:400}.lvl em{color:var(--rd)}.lvl .v em{color:var(--gr)}
+.lvl i{position:absolute;left:0;right:0;top:4px;height:32px;background:rgba(242,128,128,.12);clip-path:inset(0 0 0 100%);transition:clip-path .45s var(--out)}.lvl .v i{background:rgba(62,234,155,.12);clip-path:inset(0 100% 0 0)}
+.dtk.lv .lvl i{animation:lvc .5s var(--out) calc(min(var(--i),14)*18ms) backwards}.dtk.lv .lvl .v i{animation-name:lvv}
+@keyframes lvc{from{clip-path:inset(0 0 0 100%)}}@keyframes lvv{from{clip-path:inset(0 100% 0 0)}}
+.tl1{transition:right .28s var(--out)}.dtk.alto .tl1{right:56px}.dtk.alto .exp{background:rgba(255,255,255,.12)}
 /* Chart trading (Figma 612:504990): compra acima da linha, venda abaixo e alça de 40 px */
 .cp{transition:opacity .2s}.cp.sob{opacity:.18;pointer-events:none}
 .ctp{position:absolute;left:0;top:0;width:375px;height:0;z-index:3;pointer-events:none;transition:opacity .2s;will-change:transform}.ctp[hidden]{display:none}
@@ -418,7 +431,7 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .gdes{stroke-dasharray:1;animation:gdes .9s var(--out) backwards}@keyframes gdes{from{stroke-dashoffset:1}}
 .acd{width:100%;height:24px;font-size:16px}.acd svg{color:var(--lab);transition:transform .28s var(--out)}.acd[aria-expanded=true] svg{transform:rotate(180deg)}
 .acc{overflow:hidden}.acc[hidden]{display:none}
-.ana{flex:none;width:290px;border-radius:24px;overflow:hidden;background:var(--card);text-align:left;padding:108px 16px 16px;height:220px;position:relative;display:block;color:#9F9EBB;will-change:transform}.anl{padding-bottom:44px}
+.ana{flex:none;width:290px;border-radius:24px;overflow:hidden;background:var(--card);text-align:left;padding:108px 16px 16px;height:220px;position:relative;display:block;color:#9F9EBB;will-change:transform;scroll-snap-align:start}.anl{padding-bottom:44px;scroll-snap-type:x mandatory;scroll-padding:0 16px}
 .ana i{position:absolute;left:0;top:0;width:290px;height:88px;border-radius:0 0 16px 16px;overflow:hidden}.ana u{display:block;height:132px;background:center/cover no-repeat}
 .ana span{display:block}.ana .s12{font-weight:500;line-height:16px}.ana b{display:block;line-height:24px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ana .s14{margin-top:8px;line-height:24px;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
