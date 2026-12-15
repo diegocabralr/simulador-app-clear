@@ -9,7 +9,9 @@ const CAM=[
  {id:'zerar',l:'Zerar todas as posições',m:'dt',p:['[data-a=zerar]','#layer [data-a=zConf]:not([aria-disabled=true])','#layer [data-v=pos][aria-checked=false]','#layer [data-v=ord][aria-checked=false]']},
  {id:'resgatar',l:'Resgatar um investimento',m:'st',p:['[data-a=abrirResg]','[data-a=resgItem][data-v=TP25]','[data-a=resgCont]','[data-a=resgConf]']},
 ];
-function guiar(id){const c=CAM.find(x=>x.id===id);$('#panel').classList.remove('open');recomeca(c.m,true);G=c;painel();guiaTick();}
+// O caminho parte do que a pessoa já fez; só recomeça os saldos quando falta algo para ele funcionar
+const PRE={comprar:()=>disp()>=100*ATIVOS.VALE3.px,ordem:()=>garLivre()>=TKS.WDOF26.marg,chart:()=>garLivre()>=TKS.WDOF26.marg,zerar:()=>!!abertoDT(),resgatar:()=>valorDe('TP25')>=30};
+function guiar(id){const c=CAM.find(x=>x.id===id),ok=!PRE[id]||PRE[id]();$('#panel').classList.remove('open');if(ok){S.bol=bol0();S.skip=false;monta(c.m);}else{recomeca(c.m);dica('Saldos reiniciados para este caminho');}G=c;painel();guiaTick();}
 function guiaTick(){
   const e=$('#gd');if(!G||d){e.classList.remove('on');return;}let al=null;const raizes=[stack.at(-1).el,...(SH?[$('#layer')]:[])];
   if(!performance||performance.now()<trava){e.classList.remove('on');return;}
@@ -28,19 +30,21 @@ function painel(){
   <h2>${t('Caminhos para experimentar')}</h2><ul class="tasks">${CAM.map(c=>`<li class="${feitos.has(c.id)?'ok':''} ${G?.id===c.id?'on':''}"><button data-g="${c.id}" ${G?.id===c.id?'aria-current="step"':''}><i>${CHK}</i><span>${t(c.l)}</span></button></li>`).join('')}</ul>
   <p style="font-size:14px;margin-top:12px">${t('Escolha um caminho e siga o anel claro na tela, ou navegue livremente.')}</p>
   <div class="ctl"><div class="seg" role="group" aria-label="${t('Idioma')}">${['pt','en'].map(l=>`<button data-l="${l}" aria-pressed="${LANG===l}">${l.toUpperCase()}</button>`).join('')}</div><button data-c="areas" aria-pressed="${hot}">${t('Mostrar áreas de toque')}</button><button data-c="reset">${t('Recomeçar')}</button></div>
-  <small>${t('Protótipo de estudo. Saldos, preços, ordens e posições são fictícios e nada é enviado.')}</small>`;
+  <small>${t('Protótipo de estudo. Saldos, preços, ordens e posições são fictícios e nada é enviado.')} ${t('O que você fizer fica salvo neste navegador.')}</small>`;
   $('#fab').textContent=t('Caminhos e opções');
 }
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset;if(f.g)guiar(f.g);else if(f.l)idioma(f.l);else if(f.c==='areas')A.areas();else if(f.c==='reset'){feitos.clear();$('#panel').classList.remove('open');recomeca();}});
 $('#fab').onclick=()=>$('#panel').classList.toggle('open');
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#panel,#fab'))$('#panel').classList.remove('open');});
 function idioma(l){if(LANG===l)return;LANG=l;document.documentElement.lang=l==='en'?'en':'pt-BR';padOff();const r=raiz();r.el.innerHTML=V.raiz(r.p,r);M.raiz(r);stack.slice(1).forEach(atualiza);if(SH&&!$('#layer [data-a=idioma]'))closeSheet();painel();try{localStorage.setItem('clear-sim-lang',l);}catch{}}
-function recomeca(m='st',g){
-  timers.forEach(clearTimeout);timers.clear();padOff();TS?.remove();TS=null;SH=null;$('#layer').innerHTML='';D?.para?.();D=null;G=null;S=novoEstado();S.mode=m;semeia();ultTotal=null;trava=0;
+// Volta para o início sem mexer em saldos, ordens e preferências
+function monta(m){
+  timers.forEach(clearTimeout);timers.clear();padOff();TS?.remove();TS=null;SH=null;$('#layer').innerHTML='';D?.para?.();D=null;G=null;pendentes();S.mode=m;S.tab='inicio';S.oq='';A.mode.pend=null;ultTotal=null;trava=0;
   stack.splice(0).forEach(s=>s.el.remove());const s=cria('raiz');$('#stack').append(s.el);stack.push(s);M.raiz(s);painel();guiaTick();
 }
+function recomeca(m='st'){S=novoEstado();semeia();monta(m);salva();}
 try{const l=localStorage.getItem('clear-sim-lang');if(l==='en')LANG='en';}catch{}
-semeia();recomeca();fit();addEventListener('resize',fit);
+if(carrega())monta(S.mode);else recomeca();fit();requestAnimationFrame(vida);addEventListener('resize',fit);
 document.fonts?.ready.then(()=>{fit();});
 // Teclas Enter e espaço nos campos que abrem o teclado
 scr.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.stopPropagation();e.target.click();}});

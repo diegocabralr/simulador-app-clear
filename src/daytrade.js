@@ -2,20 +2,39 @@
 // Candles medidos no Figma: x, y do corpo, altura, sobe(1)/desce(0)
 const CND=[[3,456,24,1],[10,447,29,1],[18,434,25,0],[25,439,26,0],[33,420.7,28.4,1],[40.7,398.9,44.1,1],[48.4,408.4,35.5,0],[56.1,419.7,34.1,0],[63.7,432.5,29.8,1],[71.4,404,46.9,1],[79,391,46.9,1],[87,361,26,1],[94,370,25,0],[102,377,26,0],[110,390,24,1],[117.5,395.1,18.5,0],[125.2,366.1,35.5,0],[132.9,336,54,1],[140.6,364.5,21.3,1],[148.3,286.4,103.8,1],[156,226.8,85.3,1],[164,223,25,0],[171,233,25,0],[179,233,24,1],[187,195.7,61.1,1],[194.7,209.3,32.7,1],[202.4,201.4,28.4,1],[210,194,79.6,0],[217.7,245,58,0],[226,302.3,35.5,0],[233.7,301.6,22.7,0],[241.2,281,31.3,1]];
 let PX0=540587.29,PP=62.5,OF=2.29;const yPx=p=>279+(PX0-p)/PP,pxY=y=>Math.round((PX0+(279-y)*PP-OF)/5)*5+OF;
-// Cada contrato guarda as próprias velas; trocar de contrato troca escala e preço
-let CS={};const aplica=()=>{const s=TKS[TK];PX0=s.px0;PP=s.pp;OF=s.of;};
-function usaTK(k){if(TK===k&&C.length)return;CS[TK]=C;TK=k;aplica();if(CS[k])C=CS[k];else{semeia(TKS[k].seed);CS[k]=C;}}
+// Cada contrato guarda as próprias velas e o próprio preço em movimento; trocar de contrato só troca o que aparece
+let CS={},SIM={};const aplica=()=>{const s=TKS[TK];PX0=s.px0;PP=s.pp;OF=s.of;};
+const simDe=(cur,tg)=>({cur,tg,tn:0,tc:performance.now()+9000});
+const yDe=(k,p)=>279+(TKS[k].px0-p)/TKS[k].pp,pxDe=(k,y)=>{const s=TKS[k];return Math.round((s.px0+(279-y)*s.pp-s.of)/5)*5+s.of;};
+function usaTK(k){TK=k;aplica();C=CS[k];}
 const tw=s=>t(s).replace(/WDOF26/g,TK);
 let C=[],semente=7;const rnd=()=>(semente=(semente*9301+49297)%233280)/233280;
-function semeia(sd){if(sd==null){CS={};TK='WDOF26';aplica();sd=TKS.WDOF26.seed;}semente=sd;const h=[];let y=470;for(let i=0;i<90;i++){const a=y,b=Math.min(520,Math.max(380,y+(rnd()-.47)*34));h.unshift({o:b,c:a,h:Math.min(a,b)-4-rnd()*7,l:Math.max(a,b)+4+rnd()*7,v:5+rnd()*12});y=b;}
-  C=h.concat(CND.map(([,yy,hh,u])=>({o:u?yy+hh:yy,c:u?yy:yy+hh,h:yy-4-rnd()*8,l:yy+hh+4+rnd()*8,v:6+rnd()*12})));}
+function velas(sd){semente=sd;const h=[];let y=470;for(let i=0;i<90;i++){const a=y,b=Math.min(520,Math.max(380,y+(rnd()-.47)*34));h.unshift({o:b,c:a,h:Math.min(a,b)-4-rnd()*7,l:Math.max(a,b)+4+rnd()*7,v:5+rnd()*12});y=b;}
+  return h.concat(CND.map(([,yy,hh,u])=>({o:u?yy+hh:yy,c:u?yy:yy+hh,h:yy-4-rnd()*8,l:yy+hh+4+rnd()*8,v:6+rnd()*12})));}
+function semeia(){CS={};SIM={};for(const k in TKS){CS[k]=velas(TKS[k].seed);const y=yDe(k,S.pxs[k]);SIM[k]=simDe(y,y);}usaTK('WDOF26');}
+// O mercado anda para todos os contratos, com a boleta aberta ou não
+function mercado(n){
+  const dt=Math.min(1000,n-(mercado.t??n));mercado.t=n;let mu=false;
+  for(const k in TKS){const m=SIM[k],V_=CS[k];
+    if(n>m.tn){m.tn=n+420+Math.random()*480;m.tg=lim(m.tg+(Math.random()-.5)*20+(282-m.tg)*.05,215,345);}
+    m.cur+=(m.tg-m.cur)*(1-Math.exp(-dt/230));const u=V_.at(-1);u.c=m.cur;u.h=Math.min(u.h,m.cur-2);u.l=Math.max(u.l,m.cur+2);
+    if(n>m.tc){m.tc=n+10000;V_.push({o:m.cur,c:m.cur,h:m.cur-2,l:m.cur+2,v:4});V_.shift();if(D&&TK===k)D.sl=7.7;}else u.v=Math.min(17,u.v+.012*dt/16.7);
+    const p=pxDe(k,m.cur);if(p!==S.pxs[k]){S.pxs[k]=p;mu=true;}}
+  if(mu)executaLimites();return mu;
+}
+// Um único relógio: gráfico a cada quadro quando a boleta está na tela; fora dela, o preço segue e o início do Day Trade acompanha
+function vida(n){
+  requestAnimationFrame(vida);const s=stack.at(-1),tela=!!D&&s===D.s;if(!tela&&n-(vida.t||0)<90)return;vida.t=n;
+  const mu=mercado(n);if(tela)quadro(n,mu);else if(n>(vida.h||0)){vida.h=n+1000;homeVivo();}
+  if(n>(vida.s||0)){if(vida.s)salva();vida.s=n+3000;}
+}
 let D=null;const FULL=()=>H-252,MID=()=>H-203,MIN=()=>H-132;
 const metH=()=>[['Quantidade','q'],['Res. Aberto','ra'],['Res. Dia','rd'],['Distância p/stop','ds'],['Garantia livre','gl']].map(([l,k])=>`<div><span>${t(l)}</span><b data-m="${k}"></b></div>`).join('');
 const topoDT=p=>`<div class="top">${icb('close','back','Fechar')}${abas(p)}${icb('dots','nd','Mais')}</div>`;
-V.dtk=(p,s)=>{p.k??='WDOF26';p.tabs??=[p.k];usaTK(p.k);if(!p.ok)return `<div class="dtbg"></div>${topoDT(p)}<div class="sk" aria-busy="true">${[[16,114,96,16],[16,138,343,24],[16,170,343,24],[16,H-250,78,32],[104,H-250,78,32],[192,H-250,78,32],[280,H-250,78,32],[16,H-200,343,64],[16,H-120,166,48],[194,H-120,166,48]].map(r=>`<i style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></i>`).join('')}<span style="position:absolute;left:50%;top:44%;margin-left:-12px">${SPIN}</span></div>`;
+V.dtk=(p,s)=>{p.k??='WDOF26';p.tabs??=[p.k];S.bol.dt={k:p.k,tabs:[...p.tabs]};usaTK(p.k);if(!p.ok)return `<div class="dtbg"></div>${topoDT(p)}<div class="sk" aria-busy="true">${[[16,114,96,16],[16,138,343,24],[16,170,343,24],[16,H-250,78,32],[104,H-250,78,32],[192,H-250,78,32],[280,H-250,78,32],[16,H-200,343,64],[16,H-120,166,48],[194,H-120,166,48]].map(r=>`<i style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></i>`).join('')}<span style="position:absolute;left:50%;top:44%;margin-left:-12px">${SPIN}</span></div>`;
  const st=s.b??={q:1,mkt:true,px:PX0};
  return `<div class="dtbg"></div><canvas data-drag="pan" aria-label="${TK}"></canvas>${topoDT(p)}
- <div class="ohlc sx">${(o=>`<span>${t('Abr')} <b>${o[0]}</b></span><span>${t('Máx')} <b>${o[1]}</b></span><span>${t('Mín')} <b>${o[2]}</b></span><span>${t('Fch')} <b>${o[3]}</b></span><b class="up">${o[4]}</b>`)(TKS[TK].ohlc)}</div>
+ <div class="ohlc sx">${(o=>`<span>${t('Abr')} <b>${o[0]}</b></span><span>${t('Máx')} <b>${o[1]}</b></span><span>${t('Mín')} <b>${o[2]}</b></span><span>${t('Fch')} <b>${o[3]}</b></span><b data-o></b>`)(TKS[TK].ohlc)}</div>
  <div class="tl1"><button class="chip" data-a="nd">1h${ic('chevd')}</button><button class="chip" data-a="nd">${ic('candle')}${ic('chevd')}</button><span class="grow"></span><button class="ic" data-a="nd" aria-label="Gamer" style="box-shadow:0 0 0 1.5px #fff">${ic('gamepad')}</button><button class="ic" data-a="nd" aria-label="${t('Ofertas')}">${ic('book')}</button><button class="chip" data-a="nd">${ic('quick')}${t('Rápida')}${ic('chevd')}</button></div>
  <div class="pils"></div><div class="ctp" hidden></div><i class="cth" aria-hidden="true"></i><button class="zm" data-a="dtZoom" aria-label="${t('Voltar ao zoom original')}" hidden></button><button class="ic exp" data-a="dtFull" aria-label="${t('Gráfico inteiro')}">${ic('full')}</button>
  <div class="met sx" data-drag="dt">${metH()}</div>
@@ -25,11 +44,11 @@ V.dtk=(p,s)=>{p.k??='WDOF26';p.tabs??=[p.k];usaTK(p.k);if(!p.ok)return `<div cla
  <div class="b2">${bt('Vender','dtOrd','sell','V')}${bt('Comprar','dtOrd','buy','C')}</div></div><i class="gb"></i></div>`;};
 M.dtk=s=>{
   if(!s.p.ok){later(()=>{if(!stack.includes(s))return;s.p.ok=true;s.el.innerHTML=V.dtk(s.p,s);M.dtk(s);const x=$('.dsh',s.el);an(x,[{transform:'translateY(100%)'},{transform:'none'}],480);an($('.met',s.el),[{transform:'translateY(240px)'},{transform:'none'}],480);},1150);return;}
-  D?.para?.();const cv=$('canvas',s.el),top=s.top??FULL();D={s,el:s.el,cv,g:cv.getContext('2d'),top,lift:0,pan:s.pan||0,z:s.z||1,oy:s.oy||0,sl:0,cur:yPx(S.px),tg:yPx(S.px),tn:0,tc:performance.now()+9000,vivo:true};
+  D?.para?.();const cv=$('canvas',s.el),top=s.top??FULL();D={s,el:s.el,cv,g:cv.getContext('2d'),top,lift:0,pan:s.pan||0,z:s.z||1,oy:s.oy||0,sl:0};
   s.fit=()=>{if(D?.s!==s)return;const R=Math.min(3,(devicePixelRatio||1)*K*1.1);cv.width=375*R;cv.height=H*R;cv.style.width='375px';cv.style.height=H+'px';D.R=R;if(!D.livre)D.top=Math.max(FULL(),Math.min(H,D.top));poe();};
-  D.para=()=>{D.vivo=false;s.pan=D.pan;s.z=D.z;s.oy=D.oy;};s.off=()=>{D?.para();D=null;};s.up=()=>{s.top=D?.top;const ct=D?.ct;s.el.innerHTML=V.dtk(s.p,s);M.dtk(s);if(ct&&D&&!ct.vivo&&!s.b.mkt){D.ct=ct;ctPinta();}};
-  s.fit();pintaD();pils();const dd=D;const loop=n=>{if(!dd.vivo)return;if(!document.hidden&&stack.at(-1)===s)quadro(n);requestAnimationFrame(loop);};requestAnimationFrame(loop);
-  if(!M.dtk.dica&&!G){M.dtk.dica=1;later(()=>{if(D===dd&&!dd.ct&&!SH&&!G){dica(matchMedia('(pointer:coarse)').matches?'Dois dedos dão zoom, segurar cria uma ordem':'Role para zoom, segure para criar ordem');TP.style.bottom=H-D.y1+12+'px';}},900);}
+  D.para=()=>{s.pan=D.pan;s.z=D.z;s.oy=D.oy;};s.off=()=>{D?.para();D=null;};s.up=()=>{s.top=D?.top;const ct=D?.ct;s.el.innerHTML=V.dtk(s.p,s);M.dtk(s);if(ct&&D&&!ct.vivo&&!s.b.mkt){D.ct=ct;ctPinta();}};
+  s.fit();pintaD();pils();const dd=D;
+  if(!M.dtk.dica&&!G){M.dtk.dica=1;later(()=>{if(D===dd&&!dd.ct&&!SH&&!G&&!TS){dica(matchMedia('(pointer:coarse)').matches?'Dois dedos dão zoom, segurar cria uma ordem':'Role para zoom, segure para criar ordem');TP.style.bottom=H-D.y1+12+'px';}},900);}
 };
 // Posição da folha define o resto da tela
 function poe(){if(!D)return;const e=D.el,tp=D.top,L=D.lift,sh=$('.dsh',e);D.M=Math.min(tp-44,H-80)-L;sh.style.top=tp+'px';sh.style.bottom=L?L+'px':'0';if(L)sh.style.top=tp-L+'px';
@@ -65,14 +84,30 @@ addEventListener('keydown',e=>{if(!D||stack.at(-1)!==D.s||SH||PAD||e.ctrlKey||e.
 DRAG.pan={get ax(){return d.ax;},start:()=>{D.za=null;return{p:D.pan,o:D.oy};},move:(x,y,s)=>{if(D.ct?.vivo||D.ct?.mv||pinca||solta)return;D.oy=s.o+y;D.pan=s.p+x;const p=D.pan,m=panMax();zLim();if(p<0)D.pan=-Math.pow(-p,.7);else D.pan=Math.min(m,p);zPinta();},end:v_=>{if(D.ct?.vivo||D.ct?.mv||solta)return;const d0=D,a=Math.max(0,Math.min(panMax(),D.pan+v_*160));tween(D.pan,a,420,x=>{if(!pinca&&!d0.za)d0.pan=x;});}};
 A.dtFull=()=>{padOff();vai(D.top>=H-2?FULL():H);};
 
-function quadro(n){
-  if(n>D.tn){D.tn=n+520+Math.random()*500;D.tg=Math.max(215,Math.min(345,D.tg+(Math.random()-.5)*15+(282-D.tg)*.05));}
-  D.cur+=(D.tg-D.cur)*.07;const u=C.at(-1);u.c=D.cur;u.h=Math.min(u.h,D.cur-2);u.l=Math.max(u.l,D.cur+2);
-  if(n>D.tc){D.tc=n+12000;C.push({o:D.cur,c:D.cur,h:D.cur-2,l:D.cur+2,v:4});C.shift();D.sl=7.7;}else u.v=Math.min(17,u.v+.012);
+function quadro(n,mu){
   if(D.za&&D.y0!=null){const a=D.za,z=D.z*Math.pow(a.z/D.z,.26);if(Math.abs(Math.log(a.z/z))<.004){zEm(a.z,a.ax,a.ay);D.za=null;}else zEm(z,a.ax,a.ay);}
-  D.sl*=.9;const p=pxY(D.cur);if(p!==S.px){S.px=p;if(D.ct)ctPinta();if(!(D.tm>n)){D.tm=n+240;medidas();}executaLimites();}
+  D.sl*=.9;if(mu){if(D.ct)ctPinta();if(!(D.tm>n)){D.tm=n+240;medidas();}}
   desenha();
 }
+/* Etiquetas. Nenhuma passa de XF: dali para a direita é a faixa de cotações.
+   Lado a lado enquanto couberem; sem espaço, a etiqueta sobe ou desce para a linha livre mais próxima e um tracejado a liga ao preço. */
+const XF=286;
+function coloca(L,a,b){const P=[];
+  const cabe=(y,w)=>{let x=16;for(const r of [...P].sort((m,n)=>m.x-n.x))if(Math.abs(r.y-y)<34&&x<r.x+r.w+12&&x+w+12>r.x)x=r.x+r.w+12;return x+w<=XF?x:null;};
+  L.forEach(({l,w})=>{let y=l.y,x=cabe(y,w);
+    if(x==null)for(const q of P.flatMap(r=>[r.y-34.01,r.y+34.01]).filter(q=>q>=a&&q<=b).sort((m,n)=>Math.abs(m-l.y)-Math.abs(n-l.y))){const z=cabe(q,w);if(z!=null){x=z;y=q;break;}}
+    P.push({l,w,y,x:x??Math.max(16,XF-w)});});
+  return P;}
+// Cotações na faixa da direita: 17 px entre uma e outra, com a de referência parada no lugar
+function separa(L,fixa,a,b){
+  L.sort((m,n)=>m.y-n.y||String(m.id).localeCompare(String(n.id)));const f=L.indexOf(fixa);L.forEach(x=>{x.yt=x.y;});
+  for(let i=f-1;i>=0;i--)L[i].yt=Math.min(L[i].y,L[i+1].yt-17);for(let i=f+1;i<L.length;i++)L[i].yt=Math.max(L[i].y,L[i-1].yt+17);
+  if(L[0].yt<a){L[0].yt=a;for(let i=1;i<L.length;i++)L[i].yt=Math.max(L[i].yt,L[i-1].yt+17);}
+  const u=L.length-1;if(L[u].yt>b){L[u].yt=b;for(let i=u-1;i>=0;i--)L[i].yt=Math.min(L[i].yt,L[i+1].yt-17);}
+}
+// Deslocamentos andam aos poucos para nada pular quando o preço cruza uma ordem
+const suave=(m,id,o)=>{const a=m[id];if(!a||RM)return m[id]={...o};for(const k in o)a[k]+=(o[k]-a[k])*.22;return a;};
+const soOs=(m,L)=>{for(const k in m)if(!L.some(x=>String(x.id)===k))delete m[k];};
 function desenha(){
   const {g,R,M:m}=D,dy=(m-(H-296))*(m<H-296?.42:.5)+(H-812)*.5,W=375,y0=178,y1=m-42;D.dy=dy;D.y0=y0;D.y1=y1;g.setTransform(R,0,0,R,0,0);g.clearRect(0,0,W,H);
   g.font="400 12px 'Clear Geo'";g.textBaseline='middle';g.lineWidth=1;
@@ -80,7 +115,11 @@ function desenha(){
   g.save();g.beginPath();g.rect(0,y0,W,Math.max(0,y1-y0));g.clip();
   {const p=S.pos[TK];if(p.q)brilho(lim(Y(yPx(p.avg)),y0+16,y1-16),p.q>0?'#3EEA9B':'#F28080');}
   // linhas de preço: o intervalo se divide ou dobra conforme o zoom
-  const mk=[D.cur,...(S.pos[TK].q?[yPx(S.pos[TK].avg)]:[]),...S.dt.filter(o=>o.s==='open'&&o.t===TK&&o.px).map(o=>yPx(o.px)),...(D.ct?[yPx(D.ct.px)]:[])].map(b=>lim(Y(b),y0+8,y1-8));
+  const VD='#3EEA9B',VM='#F28080',ps=S.pos[TK],cy=D.ct?ctY():null,m1=D.ez??={},m2=D.pz??={};
+  const LN=[...(ps.q?[{id:'p',v:ps.avg,c:ps.q>0?VD:VM,f:'#16145B'}]:[]),...S.dt.filter(o=>o.s==='open'&&o.t===TK&&o.px).map(o=>({id:o.id,v:o.px,c:o.side==='C'?VD:VM,f:'#02004D'})).reverse()];
+  LN.forEach(l=>{l.y=lim(Y(yPx(l.v)),y0+16,y1-16);});
+  const atu={id:'c',y:lim(Y(SIM[TK].cur),y0+8,y1-8)},cte=cy!=null?{id:'ct',y:cy}:null,TG=[...LN,atu,...(cte?[cte]:[])];
+  separa(TG,cte||atu,y0+8,y1-8);TG.forEach(x=>{x.yt=x.y+suave(m1,x.id,{d:x.yt-x.y}).d;});soOs(m1,TG);const mk=TG.map(x=>x.yt);
   let st=40;while(st*k>70)st/=2;while(st*k<30)st*=2;
   for(let i=Math.floor((D.IY(y0)-167)/st);;i++){const b=167+i*st,y=Y(b);if(y>y1+10)break;g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,Math.round(y)+.5);g.lineTo(296,Math.round(y)+.5);g.stroke();g.fillStyle='rgba(194,194,212,.8)';g.textAlign='right';if(mk.every(q=>Math.abs(q-y)>14))g.fillText(fm(PX0+(279-b)*PP),363,y);}
   g.beginPath();g.rect(0,y0,299,Math.max(0,y1-y0));g.clip();
@@ -91,25 +130,29 @@ function desenha(){
   for(let i=N-1;i>=0;i--){const X=x(i);if(X<-cw)break;if(fora(X))continue;const c=C[i],w=Math.max(1.2,5*Z);g.fillStyle=c.c<=c.o?'rgba(62,234,155,.36)':'rgba(242,128,128,.36)';g.fillRect(X-w/2,m-20-c.v,w,c.v);}
   g.restore();
   const pas=Z>=1.7?5:Z<.65?20:10;g.textAlign='left';g.fillStyle='#C2C2D4';for(let i=N-1;i>=0;i--){if((i+2)%pas)continue;const X=x(i);if(X<-40)break;if(X<(D.zv?232:292))g.fillText(String(10+(((i+2)/5)%8+8)%8)+':00',X-2,m-11);}
-  const VD='#3EEA9B',VM='#F28080',p=S.pos[TK],rows=$$('.pils .cp',D.el);let k_=0;const cy=D.ct?ctY():null,oc=[],lug=(e,y)=>{let x=0;if(e){e.classList.toggle('sob',cy!=null&&Math.abs(y-cy)<54);oc.forEach(r=>{if(Math.abs(r.y-y)<34)x=Math.max(x,r.f-12);});e.style.transform=`translate(${x}px,${y-16}px)`;oc.push({y,f:16+x+e.offsetWidth+8});}return e?16+x+e.offsetWidth+4:200;};
-  if(p.q){const y=lim(Y(yPx(p.avg)),y0+16,y1-16),c=p.q>0?VD:VM,e=rows[k_++];traco(lug(e,y),303,y,c);etq(y,c,'#16145B',fm(p.avg));}
-  S.dt.forEach(o=>{if(o.s!=='open'||o.t!==TK)return;const y=lim(Y(yPx(o.px)),y0+16,y1-16),c=o.side==='C'?VD:VM,e=rows[k_++];traco(lug(e,y),310,y,c);etq(y,c,'#02004D',fm(o.px));});
-  const y=lim(Y(D.cur),y0+8,y1-8);traco(0,303,y,'#fff');etq(y,'#fff','#16145B',fm(S.px));
-  if(cy!=null){g.globalAlpha=D.ct.vivo?.7:1;traco(0,375,cy,'#fff');etq(cy,'#16145B','#fff',fm(D.ct.px));g.globalAlpha=1;$('.ctp',D.el).style.transform=`translateY(${cy}px)`;}
-  {const h=$('.cth',D.el);if(h){h.hidden=!!D.ct;h.style.transform=`translate(250px,${lim(y+56,y0+30,y1-30)}px)`;}}
+  const el={};$$('.pils .cp',D.el).forEach(e=>{el[e.dataset.o]=e;});const PL=coloca(LN.filter(l=>el[l.id]).map(l=>({l,w:el[l.id].offsetWidth})),y0+16,y1-16);
+  PL.forEach(({l,w,x,y})=>{const e=el[l.id],s=suave(m2,l.id,{x,d:y-l.y}),yy=l.y+s.d;e.classList.toggle('sob',cy!=null&&Math.abs(yy-cy)<54);e.style.transform=`translate(${(s.x-16).toFixed(2)}px,${(yy-16).toFixed(2)}px)`;l.xa=s.x+w+4;l.ya=yy;});soOs(m2,LN);
+  LN.forEach(l=>traco(l.xa??200,303,l.y,l.c,l.ya));LN.forEach(l=>etq(l.yt,l.c,l.f,fm(l.v),l.y));
+  traco(0,303,atu.y,'#fff');etq(atu.yt,'#fff','#16145B',fm(S.px),atu.y);
+  if(cte){g.globalAlpha=D.ct.vivo?.7:1;traco(0,375,cy,'#fff');etq(cte.yt,'#16145B','#fff',fm(D.ct.px),cy);g.globalAlpha=1;$('.ctp',D.el).style.transform=`translateY(${cy}px)`;}
+  {const h=$('.cth',D.el);if(h){h.hidden=!!D.ct;h.style.transform=`translate(250px,${lim(atu.y+56,y0+30,y1-30)}px)`;}}
 }
 const lim=(y,a,b)=>Math.max(a,Math.min(b,y));
-function traco(a,b,y,c){const g=D.g;g.strokeStyle=c;g.setLineDash([4,4]);g.beginPath();g.moveTo(a,Math.round(y)+.5);g.lineTo(b,Math.round(y)+.5);g.stroke();g.setLineDash([]);}
-function etq(y,bg,fg,tx){const g=D.g;g.fillStyle=bg;g.beginPath();g.moveTo(303.5,y);g.lineTo(310.5,y-6);g.lineTo(310.5,y+6);g.closePath();g.fill();g.beginPath();g.roundRect(310,y-8,65,16,4);g.fill();g.fillStyle=fg;g.font="500 12px 'Clear Geo'";g.textAlign='right';g.textBaseline='middle';g.fillText(tx,372.5,y+.5);}
+// ya é a altura da etiqueta: fora da linha do preço, o tracejado desce ou sobe até ela
+function traco(a,b,y,c,ya){const g=D.g,Y=Math.round(y)+.5;g.strokeStyle=c;g.setLineDash([4,4]);g.beginPath();if(ya!=null&&Math.abs(ya-y)>1.5){g.moveTo(a,ya);g.lineTo(Math.min(b-4,a+6+Math.abs(ya-y)*.45),Y);}else g.moveTo(a,Y);g.lineTo(b,Y);g.stroke();g.setLineDash([]);}
+// A ponta marca o preço exato mesmo quando a cotação sai do lugar para não cobrir outra
+function etq(y,bg,fg,tx,yr=y){const g=D.g;g.fillStyle=bg;g.beginPath();g.moveTo(303.5,yr);g.lineTo(310.5,y-6);g.lineTo(310.5,y+6);g.closePath();g.fill();g.beginPath();g.roundRect(310,y-8,65,16,4);g.fill();g.fillStyle=fg;g.font="500 12px 'Clear Geo'";g.textAlign='right';g.textBaseline='middle';g.fillText(tx,372.5,y+.5);}
 function brilho(y,c){const g=D.g;[[-87,y],[462,y]].forEach(([x,yy])=>{const r=g.createRadialGradient(x,yy,0,x,yy,170);r.addColorStop(0,c+'2E');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(x-170,yy-170,340,340);});}
 
 const sinal=n=>`<span class="${n<0?'dn':n?'up':''}">${Math.abs(n)>=.005?'<i class="tri"></i>':''}R$ ${fm(Math.abs(n))}</span>`;
-function medidas(){if(!D)return;const g=k=>$(`[data-m=${k}]`,D.el),p=S.pos[TK];g('q').innerHTML=`<span class="tag ${p.q>0?'g':p.q<0?'r':''}">${contr(p.q)}</span>`;g('ra').innerHTML=v(sinal(p.q?posOpen(TK):0));g('rd').innerHTML=v(sinal(posDia(TK)));g('ds').textContent='R$ 200,00';g('gl').textContent='R$ 5.500,00';
+// Distância até o stop mais próximo que reduz a posição
+const distStop=k=>{const p=S.pos[k],L=p.q?S.dt.filter(o=>o.s==='open'&&o.t===k&&o.tp==='stop'&&o.side===(p.q>0?'V':'C')):[];return L.length?Math.min(...L.map(o=>Math.abs(o.px-S.pxs[k])))*Math.abs(p.q)*TKS[k].mul:null;};
+function medidas(){if(!D)return;const g=k=>$(`[data-m=${k}]`,D.el),p=S.pos[TK];g('q').innerHTML=`<span class="tag ${p.q>0?'g':p.q<0?'r':''}">${contr(p.q)}</span>`;g('ra').innerHTML=v(sinal(p.q?posOpen(TK):0));g('rd').innerHTML=v(sinal(posDia(TK)));g('ds').innerHTML=(d_=>d_==null?'-':v(brl(d_)))(distStop(TK));g('gl').innerHTML=v(brl(garLivre()));{const o=$('[data-o]',D.el),c=varDT(TK);if(o){o.textContent=(c<0?'-':'+')+fm(Math.abs(c))+'%';o.className=c<0?'dn':'up';}}
   const pq=$('[data-pq]',D.el),pr=$('[data-pr]',D.el);if(pq&&p.q){pq.textContent=Math.abs(p.q)+' '+lado(p.q);const r=posOpen(TK),pts=Math.round((S.px-p.avg)*Math.sign(p.q)),neg=S.pts?pts<0:r<-.004;
    pr.textContent=(neg?'- ':'')+(S.pts?fm(Math.abs(pts),0)+' pts':'R$ '+fm(Math.abs(r)));pr.classList.toggle('rr',neg);pr.setAttribute('aria-label',t('Resultado aberto')+': '+pr.textContent);}}
 function pils(nova_,nid){if(!D)return;const p=S.pos[TK],O=S.dt.filter(o=>o.s==='open'&&o.t===TK);
- $('.pils',D.el).innerHTML=(p.q?`<div class="cp ${nova_?'nv1':''}"><span class="ch ${p.q>0?'':'v'}">${ic('wallet','',16)}<b data-pq></b></span><button class="ch" data-a="dtPts" data-pr></button><button class="cx" data-a="dtX" aria-label="${t('Zerar')}">${ic('close')}</button></div>`:'')
-  +O.map(o=>`<div class="cp ${o.id===nid?'nv1':''}"><button class="ch ${o.side==='C'?'':'v'}" data-a="nd">${lado(o.side==='C'?1:-1)} ${t(o.tp==='stop'?'Stop':'Limitada')} ${o.q}</button><button class="cx" data-a="dtCancU" data-v="${o.id}" aria-label="${t('Cancelar ordem')}">${ic('close')}</button></div>`).join('');medidas();}
+ $('.pils',D.el).innerHTML=(p.q?`<div class="cp ${nova_?'nv1':''}" data-o="p"><span class="ch ${p.q>0?'':'v'}">${ic('wallet','',16)}<b data-pq></b></span><button class="ch" data-a="dtPts" data-pr></button><button class="cx" data-a="dtX" aria-label="${t('Zerar')}">${ic('close')}</button></div>`:'')
+  +O.map(o=>`<div class="cp ${o.id===nid?'nv1':''}" data-o="${o.id}"><button class="ch ${o.side==='C'?'':'v'}" data-a="nd">${lado(o.side==='C'?1:-1)} ${t(o.tp==='stop'?'Stop':'Limitada')} ${o.q}</button><button class="cx" data-a="dtCancU" data-v="${o.id}" aria-label="${t('Cancelar ordem')}">${ic('close')}</button></div>`).join('');medidas();}
 function pintaD(){if(!D)return;const s=D.s.b,g=x=>$(`[data-x=${x}]`,D.el),pad=PAD&&D.el.contains(PAD.el)?PAD.el.dataset.f:'',car='<i class="car"></i>';g('q').innerHTML=s.q+(pad==='q'?car:'');g('px').innerHTML=(s.mkt?t('A mercado'):fm(s.px))+(pad==='px'?car:'');g('pxi').innerHTML=s.mkt?`<span class="pm">${ic('edit')}</span>`:`<button class="pm" data-a="dtMkt" aria-label="${t('A mercado')}">${ic('close')}</button>`;$$('[data-a=dtOrd]',D.el).forEach(b=>b.setAttribute('aria-disabled',!s.q));if(D.ct){if(s.mkt)ctTira();else{D.ct.px=s.px;ctPinta();}}}
 const abreD=on=>{if(!D)return;const d0=D;if(on&&D.top!==FULL())vai(FULL(),240);D.pl?.();D.pl=tween(D.lift,on?PADH-38:0,320,x=>{d0.lift=x;if(D===d0)poe();});};
 A.dtQ=(x,b)=>{const s=D.s.b;padOn({el:b,tipo:'int',val:()=>s.q,set:n=>{s.q=Math.min(999,n);pintaD();},done:()=>{if(!s.q)s.q=1;pintaD();},abre:abreD});pintaD();};
@@ -118,25 +161,30 @@ A.dtMkt=()=>{D.s.b.mkt=true;D.s.b.tp=null;padOff();pintaD();};A.dtMais=()=>{cons
 
 /* Ordens */
 const TB=()=>Math.max(120,H-D.M+30);
-A.dtOrd=sd=>{padOff();const s=D.s.b;s.sd=sd;s.tp=D.ct?ctTipo(sd,D.ct.px):null;if(S.skip){envia();return;}const c=sd==='C';
- sheet(`<h3 style="margin-bottom:12px">${tw(c?'Confirmar compra de WDOF26':'Confirmar venda de WDOF26')} ${s.mkt?(LANG==='en'?'at market':'a mercado'):t('a')+' '+fm(s.px)}</h3>${kv(t('Quantidade'),`<span class="tag ${c?'g':'r'}">${s.q}${LANG==='en'?(c?'B':'S'):sd}</span>`)}${kv(t('Validade'),t(s.mkt?'Executa ou cancela':'Hoje'))}<div class="ln" style="margin:8px 0"></div>${kv(t('Garantia livre'),'R$ 5.500,00')}<button class="kv" style="width:100%;height:48px" role="switch" aria-checked="false" data-a="dtSkip"><span class="lab">${t('Desativar mensagem de confirmação')}</span><span class="sw"></span></button><div style="display:flex;margin-top:12px">${bt('Confirmar','dtConf')}</div>`);};
+A.dtOrd=sd=>{padOff();const s=D.s.b;if(faltaGar(TK,sd==='C'?s.q:-s.q))return toast(t('Garantia livre insuficiente para essa quantidade.'),{err:1,bottom:TB()});s.sd=sd;s.tp=D.ct?ctTipo(sd,D.ct.px):null;if(S.skip){envia();return;}const c=sd==='C';
+ sheet(`<h3 style="margin-bottom:12px">${tw(c?'Confirmar compra de WDOF26':'Confirmar venda de WDOF26')} ${s.mkt?(LANG==='en'?'at market':'a mercado'):t('a')+' '+fm(s.px)}</h3>${kv(t('Quantidade'),`<span class="tag ${c?'g':'r'}">${s.q}${LANG==='en'?(c?'B':'S'):sd}</span>`)}${kv(t('Validade'),t(s.mkt?'Executa ou cancela':'Hoje'))}<div class="ln" style="margin:8px 0"></div>${kv(t('Garantia livre'),v(brl(garLivre())))}${chaveSkip()}<div style="display:flex;margin-top:12px">${bt('Confirmar','dtConf')}</div>`);};
 A.dtSkip=(x,b)=>{S.skip=!S.skip;b.setAttribute('aria-checked',S.skip);};
 A.dtConf=(x,b)=>gira(b,700,()=>closeSheet(envia));
-const exec=(q,px)=>{const p=S.pos[TK];const n=p.q+q;if(!p.q||Math.sign(q)===Math.sign(p.q)){p.avg=(p.avg*Math.abs(p.q)+px*Math.abs(q))/Math.abs(n);}else{const f=Math.min(Math.abs(q),Math.abs(p.q))*Math.sign(p.q);p.real+=(px-p.avg)*f*TKS[TK].mul;if(Math.abs(q)>Math.abs(p.q))p.avg=px;}p.q=n;if(!n)p.avg=px;};
-function envia(){if(!D)return;const s=D.s.b,ct=!!s.tp,c=s.sd==='C',mk=s.mkt||(s.tp==='stop'?(c?s.px<=S.px:s.px>=S.px):(c?s.px>=S.px:s.px<=S.px)),o=nova(TK,s.q,s.mkt?S.px:s.px,s.sd,'open');if(s.tp==='stop'&&!s.mkt)o.tp='stop';toast(tw('Ordem de WDOF26 enviada.'),{bottom:TB(),act:'irOrdens',ms:mk?6000:3600});if(!mk){S.dt.unshift(o);pils(0,o.id);}else{S.dt.unshift({...o,s:'env'});const id=o.id;later(()=>{const r=S.dt.find(x=>x.id===id);r.s='exec';r.f=r.q;r.px=S.px;exec(c?r.q:-r.q,S.px);pils(1);toast(tw('Ordem de WDOF26 executada.'),{bottom:D?TB():112,act:'irOrdens',troca:1});guiaFeito('ordem',1);},1300);}s.mkt=true;s.tp=null;pintaD();if(ct)guiaFeito('chart',1);}
+function envia(){if(!D)return;const s=D.s.b,k=TK,ct=!!s.tp,c=s.sd==='C',mk=s.mkt||(s.tp==='stop'?(c?s.px<=S.px:s.px>=S.px):(c?s.px>=S.px:s.px<=S.px)),o=nova(k,s.q,s.mkt?S.px:s.px,s.sd,'open');if(s.tp==='stop'&&!s.mkt)o.tp='stop';toast(tw('Ordem de WDOF26 enviada.'),{bottom:TB(),act:'irOrdens',ms:mk?6000:3600});
+ if(!mk){S.dt.unshift(o);pils(0,o.id);}
+ else{S.dt.unshift({...o,s:'env'});const id=o.id;later(()=>{const r=S.dt.find(x=>x.id===id);r.s='exec';r.f=r.q;r.px=S.pxs[k];exec(k,c?r.q:-r.q,r.px);execDT(k,1);guiaFeito('ordem',1);},1300);}
+ s.mkt=true;s.tp=null;pintaD();if(ct)guiaFeito('chart',1);}
 ST.env=['b','Aberto'];
-function executaLimites(){S.dt.forEach(o=>{if(o.s==='open'&&o.t===TK&&((o.tp==='stop')!==(o.side==='C')?S.px<=o.px:S.px>=o.px)){o.s='exec';o.f=o.q;exec(o.side==='C'?o.q:-o.q,o.px);later(()=>{pils(1);toast(tw('Ordem de WDOF26 executada.'),{bottom:D?TB():112,act:'irOrdens'});},0);}});}
+// Depois de executar: atualiza a tela da vez, avisa e guarda
+function execDT(k,troca){salva();const m=t('Ordem de WDOF26 executada.').replace('WDOF26',k);if(D&&TK===k)pils(1);else atualizaRaiz();
+ if(troca&&D&&stack.at(-1)===D.s&&!SH)toast(m,{bottom:TB(),act:'irOrdens',troca:1});else avisa(m,S.mode==='dt');}
+function executaLimites(){S.dt.forEach(o=>{if(o.s!=='open')return;const p=S.pxs[o.t];if((o.tp==='stop')!==(o.side==='C')?p<=o.px:p>=o.px){o.s='exec';o.f=o.q;exec(o.t,o.side==='C'?o.q:-o.q,o.px);later(()=>execDT(o.t),0);}});}
 const confirma=(tt,rs,a)=>sheet(`<h3>${tw(tt)}</h3><p class="s14 mut" style="margin:4px 0 12px">${t('Essa ação não poderá ser desfeita.')}</p>${rs}<div style="display:flex;margin-top:16px">${bt('Confirmar',a)}</div>`);
 const aviso=m=>toast(tw(m),{bottom:TB()});
 A.dtZerar=()=>{padOff();const p=S.pos[TK];if(!p.q)return aviso('Você não tem posição aberta em WDOF26.');confirma('Zerar posição de WDOF26?',kv(t('Posição'),`<span class="tag ${p.q<0?'r':'g'}">${contr(p.q)}</span>`)+kv(t('Resultado'),sinal(posOpen(TK))),'dtZConf');};
 A.dtZConf=(x,b)=>gira(b,800,()=>{zeraWdo();closeSheet(()=>{pils();aviso('Posição de WDOF26 zerada.');});});
 A.dtInverter=()=>{padOff();const p=S.pos[TK];if(!p.q)return aviso('Você não tem posição aberta em WDOF26.');confirma('Inverter posição de WDOF26?',kv(t('Posição atual'),`<span class="tag ${p.q<0?'r':'g'}">${contr(p.q)}</span>`)+kv(t('Nova posição'),`<span class="tag ${p.q>0?'r':'g'}">${contr(-p.q)}</span>`),'dtIConf');};
-A.dtIConf=(x,b)=>gira(b,800,()=>{const q=S.pos[TK].q;S.dt.unshift(nova(TK,2*q,S.px,q>0?'V':'C','exec'));exec(-2*q,S.px);closeSheet(()=>{pils(1);aviso('Posição de WDOF26 invertida.');});});
+A.dtIConf=(x,b)=>gira(b,800,()=>{const q=S.pos[TK].q;S.dt.unshift(nova(TK,2*q,S.px,q>0?'V':'C','exec'));exec(TK,-2*q,S.px);closeSheet(()=>{pils(1);aviso('Posição de WDOF26 invertida.');});});
 A.dtCancelar=()=>{padOff();const L=S.dt.filter(o=>o.s==='open'&&o.t===TK);if(!L.length)return aviso('Você não tem ordens abertas em WDOF26.');L.forEach(o=>o.s='canc');pils();aviso('Ordens abertas canceladas.');};
 A.dtCancU=id=>{padOff();const go=()=>{const o=S.dt.find(x=>x.id==id);if(o&&o.s==='open')o.s='canc';pils();aviso('Ordem de WDOF26 cancelada.');};if(S.skip)return go();A.dtCancU.go=go;
  sheet(`<h3>${tw('Deseja cancelar sua ordem de WDOF26?')}</h3><p class="s14 mut" style="margin:4px 0 8px">${t('Essa ação não poderá ser desfeita.')}</p>${chaveSkip()}<div style="display:flex;gap:16px;margin-top:12px">${bt('Manter','closeSheet','s grow')}${bt('Cancelar ordem','dtCConf','p grow')}</div>`);};
 A.dtCConf=(x,b)=>gira(b,800,()=>closeSheet(A.dtCancU.go));
-const chaveSkip=()=>`<button class="kv" style="width:100%;height:48px" role="switch" aria-checked="${S.skip}" data-a="dtSkip"><span class="lab">${t('Desativar mensagem de confirmação')}</span><span class="sw"></span></button>`;
+const chaveSkip=()=>`<button class="kv" style="width:100%;height:48px" role="switch" aria-checked="${S.skip}" data-a="dtSkip"><span>${t('Desativar mensagem de confirmação')}</span><span class="sw"></span></button>`;
 // X da posição: zera e cancela as ordens abertas do ativo
 A.dtX=()=>{padOff();if(S.skip)return zeraTudo();sheet(`<h3>${tw('Deseja zerar sua posição e cancelar as ordens de WDOF26?')}</h3><p class="s14 mut" style="margin:4px 0 8px">${t('Essa ação não poderá ser desfeita.')}</p>${chaveSkip()}<div style="display:flex;gap:16px;margin-top:12px">${bt('Manter','closeSheet','s grow')}${bt('Zerar e cancelar','dtXConf','p grow')}</div>`);};
 A.dtXConf=(x,b)=>gira(b,800,()=>closeSheet(zeraTudo));

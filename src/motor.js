@@ -125,13 +125,13 @@ const gira=(b,ms,cb)=>{if(b.classList.contains('ld'))return;b.insertAdjacentHTML
 /* ---------- Avisos ---------- */
 let TS=null,tsT;
 function toast(msg,o={}){
-  if(TS)TS.remove();clearTimeout(tsT);const el=document.createElement('div');el.className='tst';el.setAttribute('role','status');
+  if(TS)TS.remove();clearTimeout(tsT);TP?.remove();TP=null;const el=document.createElement('div');el.className='tst';el.setAttribute('role','status');
   el.innerHTML=(o.err?`<svg class="i okk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#5C1414"/><path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>`:`<svg class="i okk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#02311D"/><path d="M5.4 8.1l1.8 1.8 3.5-3.6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`)+`<span class="grow">${msg}</span>${o.act?`<button class="bt p" data-a="${o.act}"><span class="lb">${t('Acessar')}</span></button>`:''}<button class="x" data-a="fechaToast" aria-label="${t('Fechar')}">${ic('close')}</button>`;
   if(o.bottom!=null)el.style.bottom=o.bottom+'px';scr.append(el);TS=el;if(!o.troca)an(el,[{transform:'translateY(260px)'},{transform:'none'}],460);tsT=setTimeout(()=>fechaToast(),o.ms||3800);
 }
 function fechaToast(){if(!TS)return;const e=TS;TS=null;clearTimeout(tsT);an(e,[{transform:'none'},{transform:'translateY(260px)'}],260,{fill:'forwards',easing:'ease-in'}).onfinish=()=>e.remove();}
 let TP,tpT;
-function dica(m){TP?.remove();clearTimeout(tpT);TP=document.createElement('div');TP.className='tip';TP.setAttribute('role','status');TP.textContent=t(m||'Esta área não faz parte do protótipo');scr.append(TP);an(TP,[{transform:'translate(-50%,16px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],240);tpT=setTimeout(()=>{TP?.remove();TP=null;},2200);}
+function dica(m){TP?.remove();clearTimeout(tpT);TP=document.createElement('div');TP.className='tip';TP.setAttribute('role','status');TP.textContent=t(m||'Esta área não faz parte do protótipo');if(TS)TP.style.bottom=(parseFloat(getComputedStyle(TS).bottom)||0)+TS.offsetHeight+12+'px';scr.append(TP);an(TP,[{transform:'translate(-50%,16px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],240);tpT=setTimeout(()=>{TP?.remove();TP=null;},2200);}
 
 /* ---------- Teclado ---------- */
 let PAD=null;const PADH=244;

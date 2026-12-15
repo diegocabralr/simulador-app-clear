@@ -194,6 +194,9 @@ h3{font-weight:500;font-size:16px;line-height:24px}
 .empty .logo{width:64px;height:64px;background:var(--card);color:var(--st)}
 
 /* Telas internas */
+/* Barra fixa nas telas em que a faixa, o logo e o preço rolam */
+.topb::before,.odh::before{content:'';position:absolute;inset:-58px -16px -8px;background:var(--card);z-index:-1}
+.rola{position:absolute;inset:0}.rola>div{position:relative}
 .top{position:absolute;inset:58px 16px auto;height:40px;display:flex;align-items:center;gap:12px;z-index:3}
 .top b.g{flex:1}
 .pg{position:absolute;inset:106px 0 0}
@@ -247,9 +250,10 @@ h3{font-weight:500;font-size:16px;line-height:24px}
 .cb{width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--hint);display:grid;place-items:center;transition:background .2s,box-shadow .2s}
 .cb svg{width:14px;height:14px;display:block;fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .25s}
 [aria-checked=true] .cb{background:#fff;box-shadow:none}[aria-checked=true] .cb svg{stroke-dashoffset:0}
-.sw{width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.24);position:relative;transition:background .25s;flex:none}
-.sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s var(--hop)}
-[aria-checked=true] .sw{background:var(--pri)}[aria-checked=true] .sw::after{transform:translateX(16px)}
+/* Switcher (Figma .Nested / Switcher / Active): 40×24 com contorno de 1 px e bolinha de 16 px */
+.sw{width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px #C2C2D4;position:relative;transition:background .25s,box-shadow .25s;flex:none}
+.sw::after{content:'';position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#C2C2D4;transition:transform .3s var(--hop),background .25s}
+[aria-checked=true] .sw{background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}[aria-checked=true] .sw::after{transform:translateX(16px);background:#02311D}
 .tst{position:absolute;left:16px;right:16px;bottom:104px;min-height:64px;border-radius:16px;background:#fff;color:#16145B;display:flex;align-items:center;gap:8px;padding:16px;font-size:14px;line-height:24px;z-index:40;box-shadow:0 12px 32px rgba(0,0,30,.4);pointer-events:auto}
 .tst .grow{padding:4px 0}.tst .okk{align-self:flex-start;margin-top:8px;flex:none}.tst .x{width:32px;height:32px;display:grid;place-items:center;flex:none}
 .tst .bt{height:32px;font-size:12px;border-radius:16px;flex:none}
@@ -267,7 +271,7 @@ h3{font-weight:500;font-size:16px;line-height:24px}
 /* Boleta Day Trade */
 .dtk .dtbg{opacity:1;transition:none}
 .dtk canvas{position:absolute;left:0;top:0;touch-action:none}.pils,.pils *,.ctp,.ctp *{touch-action:none}
-.ohlc{position:absolute;left:0;right:0;top:110px;display:flex;gap:10px;padding:0 16px;font-size:12px;line-height:24px;white-space:nowrap;color:var(--lab);z-index:2}
+.ohlc{position:absolute;left:0;right:0;top:110px;display:flex;justify-content:space-between;gap:4px;padding:0 16px;font-size:12px;line-height:24px;white-space:nowrap;color:var(--lab);z-index:2}
 .ohlc b{color:#fff}
 .tl1{position:absolute;left:16px;right:16px;top:142px;height:32px;display:flex;align-items:center;gap:8px;z-index:2}
 .tl1 .ic{width:32px;height:32px}
@@ -419,3 +423,11 @@ html:has(body.m),body.m{overflow:hidden;overscroll-behavior:none}body.m #box{pos
 .ana span{display:block}.ana .s12{font-weight:500;line-height:16px}.ana b{display:block;line-height:24px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ana .s14{margin-top:8px;line-height:24px;height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pts{display:flex;justify-content:center;gap:8px;margin-top:16px}.pts i{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.24);transition:width .22s var(--out),background-color .22s}.pts i.on{width:12px;background:#fff}
+/* Boleta simples (Figma 72:183876 e variantes Posição 35:89281 e Ordens 35:89321) */
+.tabs.tbo{margin:14px -16px 16px;padding:0 16px}.tabs.tbo button{height:56px}
+.tbo~.bk.h{line-height:16px;margin-bottom:8px}
+.inl{display:inline-flex;align-items:center;gap:4px}.inl button{width:16px;height:24px;display:grid;place-items:center;color:var(--lab);position:relative}.inl button::after{content:'';position:absolute;inset:-4px -12px}.inl svg{width:16px;height:16px}
+button.inl{height:28px}button.inl svg{color:var(--pri)}[data-x=pxi] .i{color:var(--pri)}
+.cpos{background:var(--card);border-radius:24px;padding:16px 0}.cpos>div{display:grid;gap:8px;padding:0 16px}.cpos .kv{height:24px;font-size:14px;line-height:24px}.cpos .res{display:flex;align-items:center;gap:8px}.cpos .res b.s12{font-size:12px;font-weight:500}
+.cpos button{display:flex;justify-content:space-between;align-items:center;width:100%;height:37px;margin-top:24px;padding:12px 16px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;line-height:24px;font-weight:500}
+.fbk>svg{display:block;margin-bottom:16px}.fbk b{display:block;font-size:16px;line-height:24px}.fbk p{margin-top:8px;font-size:14px;line-height:24px;color:var(--hint)}

@@ -1,14 +1,15 @@
 /* Dados fictícios e textos do protótipo */
 const ATIVOS={
- VALE3:{n:'Vale S.A',l:'vale',px:24.30,ch:.04,val:325,q:100,d:150.45,dp:.23},
- ITUB4:{n:'Itaú Unibanco',l:'itub',px:12.30,ch:-1.45,val:352,q:100,d:150.45,dp:.23},
- KNRI11:{n:'Kinea Renda Imobiliária',px:31.00,ch:-1.45,val:310,q:200,d:-453,dp:.10},
- HGLH11:{n:'Pátria Log',px:34.00,ch:1.45,val:340,q:100,d:248.30,dp:1.20},
- BOVA11:{n:'iShares Ibovespa',px:36.00,ch:1.45,val:360,q:15,d:1230,dp:.03},
- TD38:{s:'Tesouro direto 2038',n:'Tesouro Direto',l:'tesouro',val:2445.03,q:112,ch:.08,td:1},
- TP25:{s:'Tesouro Prefixado 2025',n:'Tesouro Direto',l:'tesouro',val:100.10,q:56,ch:-1.45,td:1},
- BTC:{n:'Bitcoin',l:'btc',val:1200,q:.44,ch:.8},
- ETH:{n:'Ethereum',l:'eth',val:30.13,q:.25,ch:.4},
+ VALE3:{n:'Vale S.A',l:'vale',px:24.30,ch:.04},
+ ITUB4:{n:'Itaú Unibanco',l:'itub',px:12.30,ch:-1.45},
+ KNRI11:{n:'Kinea Renda Imobiliária',px:31.00,ch:-1.45},
+ HGLH11:{n:'Pátria Log',px:34.00,ch:1.45},
+ BOVA11:{n:'iShares Ibovespa',px:36.00,ch:1.45},
+ // sem px: não passam pela boleta; pu é o preço unitário
+ TD38:{s:'Tesouro direto 2038',n:'Tesouro Direto',l:'tesouro',pu:30,ch:.08,td:1},
+ TP25:{s:'Tesouro Prefixado 2025',n:'Tesouro Direto',l:'tesouro',pu:30,ch:-1.45,td:1},
+ BTC:{n:'Bitcoin',l:'btc',pu:340000,ch:.8},
+ ETH:{n:'Ethereum',l:'eth',pu:12052,ch:.4},
  BBSE3:{n:'BB Seguridade',l:'bbse',px:31.34,ch:.02},
  OIBR3:{n:'Oi S.A',l:'oi',px:2.30,ch:-2.13},
  VIVA3:{n:'Vivara S.A',l:'viva',px:22.39,ch:-1.45},
@@ -18,18 +19,23 @@ const ATIVOS={
  DIVO11:{n:'It Now IDIV',px:92.15,ch:.31,etf:1},NDIV11:{n:'Nu Dividendos',px:11.42,ch:.18,etf:1},NASD11:{n:'Trend Nasdaq 100',px:15.80,ch:-.42,etf:1},TECK11:{n:'It Now NYSE FANG+',px:98.30,ch:.66,etf:1},
  ACWI11:{n:'MSCI ACWI',px:13.05,ch:.12,etf:1},BIEI39:{n:'ICE US Treasury',px:48.70,ch:-.08,etf:1},BSHV39:{n:'ICE Short US Treasury',px:55.20,ch:.02,etf:1},MXRF11:{n:'Maxi Renda',px:9.85,ch:.10},
 };
-const CART=['VALE3','ITUB4','KNRI11','HGLH11','BOVA11'], CART2=['TD38','TP25','BTC','ETH'];
+// Carteira inicial: [quantidade, preço médio, referência do dia]. Com os R$ 75,00 de estruturados e proventos soma R$ 2.500,00;
+// com o saldo de R$ 3.000,00, o patrimônio abre nos R$ 5.500,00 do Figma.
+const CUST0={VALE3:[13,23.57],ITUB4:[29,12.2,12.2],KNRI11:[10,30.07],HGLH11:[10,32.98],BOVA11:[10,34.92],TD38:[476.17/30,29.5],TP25:[100.1/30,29.7],BTC:[.0004,330000],ETH:[.0025,11800]};
+const cust0=()=>Object.fromEntries(Object.entries(CUST0).map(([k,[q,avg,ref]])=>[k,{q,avg,ref:ref??(ATIVOS[k].px??ATIVOS[k].pu)/(1+ATIVOS[k].ch/100)}]));
+const bol0=()=>({st:{k:'VALE3',tabs:['VALE3']},dt:{k:'WDOF26',tabs:['WDOF26']}});
 const LISTAS={fav:['BBSE3','VALE3','ITUB4','OIBR3','VIVA3'],up:['BBAS3','BOVA11','HGLH11','VALE3','BBSE3'],down:['OIBR3','VIVA3','ITUB4','KNRI11']};
 
-const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,
- conta:3000,ovis:{st:'lista',dt:'lista'},cols:{st:null,dt:null},lista:'fav',erros:false,err:{},
+const estado0=()=>({mode:'st',tab:'inicio',hide:false,cart:'ativos',todos:false,dtTab:'dia',otab:'bolsa',ostatus:'',oq:'',exChip:'longo',exList:'fav',opin:true,skip:false,pts:false,bol:bol0(),
+ conta:3000,aporte:5441.77,cust:cust0(),ovis:{st:'lista',dt:'lista'},cols:{st:null,dt:null},lista:'fav',erros:false,err:{},
  rf:[{id:'r1',n:'CDB Banco Inter - MAI/2027',q:12,val:100,s:'open',h:'17:59:32',taxa:'106% do CDI',venc:'15/05/2027',data:'18/10/2024'},{id:'r2',n:'CDB Banco Sofisa - NOV/2026',q:10,val:100,s:'exec',h:'17:59:32',taxa:'104% do CDI',venc:'16/11/2026',data:'25/04/2025'}],
- st:[{id:1,t:'BBAS3',q:100,f:0,px:27.5,s:'open',side:'C'},{id:2,t:'OIBR3',q:100,f:100,px:2.3,s:'exec',side:'C'},{id:3,t:'ITUB4',q:100,f:100,px:12.2,s:'exec',side:'C'}],
+ st:[{id:1,t:'BBAS3',q:10,f:0,px:27,s:'open',side:'C'},{id:2,t:'OIBR3',q:100,f:0,px:2.3,s:'canc',side:'C'},{id:3,t:'ITUB4',q:29,f:29,px:12.2,s:'exec',side:'C'}],
  dt:[{id:4,t:'WDOF26',q:1,px:533000,s:'open',side:'C'},{id:5,t:'WDOF26',q:1,px:535247.79,s:'exec',side:'C'},{id:6,t:'WINZ26',q:2,px:132450,s:'exec',side:'C'}],
  pos:{WDOF26:{q:1,avg:535247.79,real:0},WINZ26:{q:2,avg:132449.25,real:0}},pxs:{WDOF26:540587.29,WINZ26:132700}});
 // Contrato aberto na boleta rápida; S.px é o preço dele
 let TK='WDOF26';
-const TKS={WDOF26:{px0:540587.29,pp:62.5,of:2.29,mul:.02,seed:7,ohlc:['539.587','546.192','528.583','540.101','+0,09%']},WINZ26:{px0:132700,pp:5,of:0,mul:.2,seed:19,ohlc:['132.455','133.120','131.980','132.700','+0,21%']}};
+// f é o fechamento anterior; marg, a margem por contrato; mul, o valor em reais de cada ponto
+const TKS={WDOF26:{px0:540587.29,pp:62.5,of:2.29,mul:.02,marg:150,seed:7,f:540101,ohlc:['539.587','546.192','528.583','540.101']},WINZ26:{px0:132700,pp:5,of:0,mul:.2,marg:100,seed:19,f:132422,ohlc:['132.455','133.120','131.980','132.422']}};
 const novoEstado=()=>{const s=estado0();Object.defineProperty(s,'px',{get:()=>s.pxs[TK],set:x=>{s.pxs[TK]=x;}});return s;};
 let S=novoEstado(), LANG='pt', OID=10;
 
